@@ -1,0 +1,28 @@
+{
+  "source": "Alpha 1.9.7",
+  "modelId": "suzuki-swift",
+  "name": "SUZUKI SWIFT",
+  "revision": "r2-red",
+  "format": "GLB",
+  "file": "models/approved/suzuki-swift/r2-red.glb",
+  "bytes": 892056,
+  "sha256": "1ad51f995163ae53e579ceac36c558762098367de8a88b1b1c0be9f60f8a263e",
+  "defaultColor": "#a63b3a",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 12116,
+  "dimensions": {
+    "length": 3.86,
+    "width": 1.735,
+    "height": 1.48,
+    "wheelbase": 2.45
+  },
+  "decision": "approved",
+  "feedback": "Owner approved baseline geometry with default color updated to red (#a63b3a). Preserves baseline.glb unchanged.",
+  "approvedAt": "2027-01-01T06:16:22.907Z",
+  "deploymentAuthorized": false
+}
