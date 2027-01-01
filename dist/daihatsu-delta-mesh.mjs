@@ -121,12 +121,28 @@ export function deltaMesh(v,d,detail,b){
   poly(fm,[[-.29,.472],[.29,.472],[.29,.614],[-.29,.614]],'plateFrame',.081,dir);
   poly(fm,[[-.265,.485],[.265,.485],[.265,.600],[-.265,.600]],'plate',.091,dir);
   strip(fm,[-.88,.703],[.88,.703],.015,'deltaPanel',.016,dir);
-  // The red farm marking on the supplied truck is represented as hand-painted
-  // geometry in the front panel, separate from the model badge.
-  const X=-.19,Y=1.125,k=.079,g=(a,c)=>[X+a*k,Y+c*k];
-  const strokes=[[[ -.92,1.10],[.90,1.10]], [[-.48,1.25],[-.48,.78]], [[.46,1.25],[.46,.78]], [[-.76,.83],[.80,.83]], [[-.76,.83],[-.71,.33]], [[.80,.83],[.75,.33]], [[-.72,.57],[.76,.57]], [[-.72,.33],[.75,.33]], [[-.15,.83],[-.15,.33]], [[.29,.83],[.29,.33]], [[-.92,.12],[.88,.12]], [[-.60,.12],[-.65,-.63]], [[-.73,-.12],[.53,-.12]], [[-.66,-.40],[-.02,-.25]], [[-.65,-.63],[-.06,-.49]], [[-.05,.02],[.15,-.35]], [[.76,-.18],[.19,-.37]], [[.16,-.35],[.86,-.70]]];
-  for(const [a,c] of strokes)strip(fm,g(...a),g(...c),.010,'deltaFarmRed',.018,dir);
+  // The red farm marking (農 = 曲 + 辰) on the front panel.
+  const r3=v.reviewRevision==='r3',fixedNong=v.reviewRevision==='r2'||r3;
+  const X=r3?0:-.19,Y=r3?1.135:1.125,k=r3?.092:.082,g=(a,c)=>[X+a*k,Y+c*k];
+  const strokes=fixedNong?[
+   // Top: 曲 (box + two vertical strokes protruding above top bar + middle bar)
+   [[-.76,.92],[.76,.92]], [[-.76,.92],[-.70,.34]], [[.76,.92],[.70,.34]],
+   [[-.73,.63],[.73,.63]], [[-.70,.34],[.70,.34]],
+   [[-.26,1.22],[-.26,.34]], [[.26,1.22],[.26,.34]],
+   // Bottom: 辰 (top bar, left sweep 丿, mid bar, lower bar, vertical-hook 乚, right tick 丿, right sweep ㇏)
+   [[-.82,.12],[.82,.12]],
+   [[-.76,.12],[-.82,-.34]], [[-.82,-.34],[-.94,-.86]],
+   [[-.54,-.12],[.56,-.12]],
+   [[-.68,-.36],[.86,-.36]],
+   [[-.44,-.36],[-.44,-.84]], [[-.44,-.84],[.06,-.66]],
+   [[.68,-.44],[.34,-.62]],
+   [[.04,-.36],[.42,-.64]], [[.42,-.64],[.88,-.86]]
+  ]:[
+   [[ -.92,1.10],[.90,1.10]], [[-.48,1.25],[-.48,.78]], [[.46,1.25],[.46,.78]], [[-.76,.83],[.80,.83]], [[-.76,.83],[-.71,.33]], [[.80,.83],[.75,.33]], [[-.72,.57],[.76,.57]], [[-.72,.33],[.75,.33]], [[-.15,.83],[-.15,.33]], [[.29,.83],[.29,.33]], [[-.92,.12],[.88,.12]], [[-.60,.12],[-.65,-.63]], [[-.73,-.12],[.53,-.12]], [[-.66,-.40],[-.02,-.25]], [[-.65,-.63],[-.06,-.49]], [[-.05,.02],[.15,-.35]], [[.76,-.18],[.19,-.37]], [[.16,-.35],[.86,-.70]]
+  ];
+  for(const [a,c] of strokes)strip(fm,g(...a),g(...c),r3?.0125:.011,'deltaFarmRed',.018,dir);
  },'front');
+ const r3=v.reviewRevision==='r3';
  group('delta-ladder-frame',()=>{
   for(const s of [-1,1]){const x=s*.39;b.box(x-.070,x+.070,.45,.645,-2.246,2.10,'underbody');b.box(x-.046,x+.046,.285,.355,axles[0]-.53,axles[0]+.62,'deltaDarkSteel');b.box(x-.035,x+.035,.255,.30,axles[0]-.40,axles[0]+.47,'underbody');}
   for(const z of [-2.03,-1.51,-.68,.18,.68,1.73])b.box(-.57,.57,.46,.58,z-.06,z+.06,'underbody');
@@ -134,50 +150,134 @@ export function deltaMesh(v,d,detail,b){
   for(const z of axles)cyl(-.70,.70,cy,z,.060,'deltaDarkSteel');cyl(-.14,.14,cy,axles[0],.123,'underbody');
   b.box(-.31,.31,.31,.65,.92,1.69,'underbody');b.box(-.67,-.42,.39,.62,-.28,.58,'deltaDarkSteel');
   b.box(.37,.65,.43,.55,-.55,-.12,'deltaDarkSteel');b.box(-.043,.043,.35,.43,-.92,.94,'deltaDarkSteel');
-  for(const s of [-1,1]){b.box(s>0?.55:-.80,s>0?.80:-.55,.19,.78,axles[0]-.43,axles[0]-.39,'rubber');}
+  for(const s of [-1,1]){b.box(s>0?.55:-.80,s>0?.80:-.55,.19,.78,axles[0]-.43,axles[0]-.39,r3?'deltaMudDark':'rubber');}
  });
  group('delta-heavy-steel-wheels',()=>{
   const n=ultra?76:hi?28:10,wh=d.tireWidth;
   for(const [i,z] of axles.entries())for(const s of [-1,1]){
    const x=s*(i?d.trackFront:d.trackRear)/2,pt=(a,r,o)=>[x+s*o,cy+Math.cos(a)*r,z+Math.sin(a)*r],rings=hi?[[-wh*.53,.83],[-wh*.47,.95],[-wh*.31,1],[wh*.31,1],[wh*.47,.95],[wh*.53,.83]]:[[-wh*.52,.86],[-wh*.31,1],[wh*.31,1],[wh*.52,.86]];
-   for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){const [oa,ra]=rings[j],[ob,rb]=rings[j+1],a=k*2*PI/n,c=(k+1)*2*PI/n;add([pt(a,R*ra,oa),pt(c,R*ra,oa),pt(c,R*rb,ob),pt(a,R*rb,ob)],j===Math.floor((rings.length-1)/2)?'tread':'rubber');}
+   for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){const [oa,ra]=rings[j],[ob,rb]=rings[j+1],a=k*2*PI/n,c=(k+1)*2*PI/n;const isSide=j===rings.length-2&&r3&&(k%3===0||k%5===0);add([pt(a,R*ra,oa),pt(c,R*ra,oa),pt(c,R*rb,ob),pt(a,R*rb,ob)],j===Math.floor((rings.length-1)/2)?(r3&&k%4===0?'deltaMudDark':'tread'):isSide?'deltaMudDark':'rubber');}
    const disc=(r,o,m)=>add(Array.from({length:n},(_,i)=>pt(i*2*PI/n,r,o)),m,[s,0,0]);
-   disc(R*.83,-wh*.54,'rubber');disc(R*.83,wh*.54,'rubber');disc(.224,wh*.55,'deltaDarkSteel');disc(.210,wh*.568,'deltaSteel');disc(.180,wh*.579,'deltaDarkSteel');disc(.075,wh*.65,'deltaSteel');disc(.046,wh*.68,'deltaDarkSteel');
+   disc(R*.83,-wh*.54,'rubber');disc(R*.83,wh*.54,r3?'deltaMudDark':'rubber');disc(.224,wh*.55,'deltaDarkSteel');disc(.210,wh*.568,r3?'deltaDust':'deltaSteel');disc(.180,wh*.579,r3?'deltaRustDark':'deltaDarkSteel');disc(.075,wh*.65,r3?'deltaRust':'deltaSteel');disc(.046,wh*.68,'deltaDarkSteel');
    for(let k=0;k<6;k++){
     const a=k*PI/3;const hole=(r,rr,o,m)=>add(Array.from({length:hi?10:5},(_,j)=>{const t=j*2*PI/(hi?10:5);return [x+s*o,cy+r*Math.cos(a)+rr*Math.cos(t),z+r*Math.sin(a)+rr*Math.sin(t)];}),m,[s,0,0]);
-    hole(.139,.026,wh*.586,'black');hole(.086,.012,wh*.663,'deltaSteel');
+    hole(.139,.026,wh*.586,'black');hole(.086,.012,wh*.663,r3?'deltaRust':'deltaSteel');
    }
   }
  });
  group('delta-open-flatbed',()=>{
   const st=-2.282,fi=.677,floor=.800,top=1.145,W=.835;
-  b.box(-W,W,floor-.10,floor-.024,st,fi,'deltaDarkSteel');
-  b.box(-W+.02,W-.02,floor-.025,floor,st+.02,fi-.02,'bed','deltaBed');
+  b.box(-W,W,floor-.10,floor-.024,st,fi,r3?'deltaRustDark':'deltaDarkSteel');
+  b.box(-W+.02,W-.02,floor-.025,floor,st+.02,fi-.02,'bed',r3?'deltaBedWorn':'deltaBed');
   // Separately modelled strips of aged floorboards, not a flat black panel.
-  const lanes=hi?12:6;for(let i=0;i<lanes;i++){const x=mix(-.773,.773,(i+.5)/lanes);b.box(x-.773/lanes+.006,x+.773/lanes-.006,floor,floor+.006,st+.055,fi-.052,'deltaBed');}
+  const lanes=hi?12:6;for(let i=0;i<lanes;i++){const x=mix(-.773,.773,(i+.5)/lanes);const bmat=r3?(i%3===1?'deltaBedWorn':i%5===0?'deltaMud':'deltaBed'):'deltaBed';b.box(x-.773/lanes+.006,x+.773/lanes-.006,floor,floor+.006,st+.055,fi-.052,bmat);}
   for(const s of [-1,1]){
    const x=s*(W-.015);
    b.box(x-.020,x+.020,floor,top,st,fi,'paint','paintHi');
-   b.box(x-.035,x+.035,top-.022,top+.016,st,fi,'paintHi');b.box(x-.026,x+.026,floor+.072,floor+.106,st+.04,fi-.04,'paintHi');
-   for(const z of [st+.13,-1.40,-.55,fi-.12]){b.box(x-.038,x+.038,floor-.025,floor+.06,z-.037,z+.037,'deltaDarkSteel');b.box(x-.030,x+.030,floor+.07,top-.045,z-.024,z+.024,'paintHi');}
-   for(const z of [st+.06,fi-.04])b.box(x-.043,x+.043,top-.099,top-.045,z-.048,z+.048,'deltaSteel');
+   b.box(x-.035,x+.035,top-.022,top+.016,st,fi,r3?'deltaRust':'paintHi');b.box(x-.026,x+.026,floor+.072,floor+.106,st+.04,fi-.04,'paintHi');
+   for(const z of [st+.13,-1.40,-.55,fi-.12]){b.box(x-.038,x+.038,floor-.025,floor+.06,z-.037,z+.037,r3?'deltaRustDark':'deltaDarkSteel');b.box(x-.030,x+.030,floor+.07,top-.045,z-.024,z+.024,'paintHi');}
+   for(const z of [st+.06,fi-.04])b.box(x-.043,x+.043,top-.099,top-.045,z-.048,z+.048,r3?'deltaRust':'deltaSteel');
   }
-  b.box(-W,W,floor,top,st-.020,st+.026,'paint');b.box(-W-.007,W+.007,top-.024,top+.012,st-.028,st+.03,'paintHi');
+  b.box(-W,W,floor,top,st-.020,st+.026,'paint');b.box(-W-.007,W+.007,top-.024,top+.012,st-.028,st+.03,r3?'deltaRust':'paintHi');
   b.box(-W,W,floor,top+.08,fi-.02,fi+.022,'paint');
   for(const x of [-.76,.76])b.box(x-.026,x+.026,top,1.45,fi-.052,fi-.004,'paint');
-  b.box(-.786,.786,1.422,1.454,fi-.052,fi-.004,'paint');for(const x of [-.42,0,.42])b.box(x-.013,x+.013,top,1.422,fi-.044,fi-.012,'paint');
+  b.box(-.786,.786,1.422,1.454,fi-.052,fi-.004,r3?'deltaRustDark':'paint');for(const x of [-.42,0,.42])b.box(x-.013,x+.013,top,1.422,fi-.044,fi-.012,'paint');
  });
  group('delta-tailgate-and-rear-lamps',()=>{
-  b.box(-.83,.83,.441,.498,-2.302,-2.236,'deltaDarkSteel');
+  b.box(-.83,.83,.441,.498,-2.302,-2.236,r3?'deltaRustDark':'deltaDarkSteel');
   for(const s of [-1,1]){
    const a=s*.53,c=s*.81,l=Math.min(a,c),r=Math.max(a,c);b.box(l,r,.527,.676,-2.322,-2.243,'deltaDarkSteel');
    b.box(l+.01,r-.01,.544,.661,-2.337,-2.322,'tail');
    b.box(s*.70-.059,s*.70+.059,.551,.651,-2.342,-2.336,'amberLamp');
    b.box(s*.59-.045,s*.59+.045,.559,.644,-2.344,-2.336,'ledRed');
-   b.box(s*.73-.052,s*.73+.052,.912,.976,-2.322,-2.308,'deltaDarkSteel');
+   b.box(s*.73-.052,s*.73+.052,.912,.976,-2.322,-2.308,r3?'deltaRustDark':'deltaDarkSteel');
   }
   b.box(-.286,.286,.517,.657,-2.330,-2.289,'plateFrame');b.box(-.264,.264,.530,.642,-2.344,-2.329,'plate');
   b.box(-.75,.75,.868,.898,-2.315,-2.298,'paintHi');
  },'rear');
+ if(r3)group('delta-weathering',()=>{
+  // Deterministic organic mud, road-dust, and rust patches conforming to cab & flatbed surfaces.
+  const splat=(fn,cx,cy,rx,ry,seed,mat,o,dir,pts=hi?12:7)=>{
+   const p=[];for(let i=0;i<pts;i++){const a=i*2*PI/pts,w=.74+.24*Math.sin(a*3+seed)+.14*Math.cos(a*5-seed*1.7);p.push([cx+rx*w*Math.cos(a),cy+ry*w*Math.sin(a)]);}
+   poly(fn,p,mat,o,dir);
+  };
+  const fdir=[0,0,1];
+  // Front lower panel dust & mud splatters + bumper rust.
+  for(const [cx,cy,rx,ry,sd,m,o] of [
+   [-.74,.69,.22,.055,1.1,'deltaDust',.014],[.70,.68,.24,.052,2.3,'deltaDust',.014],
+   [-.82,.58,.15,.055,3.2,'deltaMud',.064],[.80,.57,.16,.058,4.1,'deltaMud',.064],
+   [-.44,.56,.12,.042,5.4,'deltaMudDark',.066],[.42,.55,.13,.044,6.2,'deltaMudDark',.066],
+   [-.91,.53,.07,.035,7.1,'deltaRust',.065],[.90,.63,.065,.032,8.3,'deltaRust',.065],
+   [-.56,.99,.12,.024,9.2,'deltaRust',.020],[.61,.99,.11,.022,10.4,'deltaRust',.020],
+   [-.78,1.28,.055,.048,11.1,'deltaRustDark',.021],[.79,1.28,.05,.044,12.5,'deltaRustDark',.021],
+   [-.48,1.29,.042,.038,13.2,'deltaRust',.020],[.34,1.29,.036,.032,14.1,'deltaRust',.020],
+   [-.62,1.06,.09,.045,15.3,'deltaDust',.014],[.58,1.08,.10,.048,16.7,'deltaDust',.014]
+  ])splat(fm,cx,cy,rx,ry,sd,m,o,fdir);
+  // Subtle dust on upper windshield corners & bottom edge outside wiper sweep.
+  poly(fm,[[-.945,1.845],[-.45,1.845],[-.72,1.72],[-.95,1.62]],'deltaGlassDust',.037,fdir);
+  poly(fm,[[.945,1.845],[.48,1.845],[.74,1.73],[.95,1.64]],'deltaGlassDust',.037,fdir);
+  patch(fm,1.330,1.375,-.94,.94,-.92,.92,'deltaGlassDust',.037,6,1,fdir);
+  // Cab sides: mud spray kicking up behind front wheel arch, sill mud, and seam rust.
+  for(const s of [-1,1]){
+   const sm=(t,y,o)=>side(s,t,y,o),sdir=[s,0,0];
+   // Sweeping mud/dust spray behind wheel arch (low t = rear of cab).
+   for(const [cx,cy,rx,ry,sd,m,o] of [
+    [.16,.56,.15,.085,1.4+s,'deltaDust',.009],[.12,.52,.11,.062,2.7+s,'deltaMud',.013],
+    [.22,.64,.13,.075,3.5+s,'deltaDust',.009],[.08,.62,.075,.055,4.2+s,'deltaMudDark',.015],
+    [.32,.51,.10,.048,5.1+s,'deltaMud',.013],[.88,.54,.09,.055,6.3+s,'deltaMud',.012],
+    [.18,.78,.09,.042,7.2+s,'deltaDust',.009],[.05,.92,.042,.085,8.4+s,'deltaRust',.015],
+    [.06,1.22,.038,.055,9.1+s,'deltaRustDark',.016],[.16,1.84,.08,.025,10.2+s,'deltaRust',.013],
+    [.55,.93,.11,.026,11.5+s,'deltaRust',.014],[.48,.79,.08,.038,12.1+s,'deltaDust',.009]
+   ])splat(sm,cx,cy,rx,ry,sd,m,o,sdir);
+   // Rusted wheel-arch lip patches.
+   for(const [a0,a1] of [[.12,.42],[.58,.86]]){
+    grid((u,t)=>{const a=mix(a0,a1,u)*PI,r=ar+mix(.006,.036,t),z=F+r*Math.cos(a),y=cy+r*Math.sin(a);return side(s,tf(z,y),y,.018+.005*Math.sin(PI*t));},hi?8:4,1,'deltaRust',sdir);
+   }
+   // Front cab corner mud & rust.
+   const cm=(u,y,o)=>corner(s,true,u,y,o);
+   splat(cm,.48,.58,.32,.075,2.2+s,'deltaMud',.013,[s,0,1]);
+   splat(cm,.55,.72,.28,.055,3.8+s,'deltaDust',.010,[s,0,1]);
+   splat(cm,.35,1.02,.18,.045,5.1+s,'deltaRust',.014,[s,0,1]);
+   // Flatbed outer side panels: road dust, wheel-kick mud, and panel-bottom rust.
+   const W=.835,ox=s*(W+.008);
+   const bedPatch=(z0,z1,y0,y1,m,dx=0)=>add([[ox+s*dx,y0,z0],[ox+s*dx,y0,z1],[ox+s*dx,y1,z1],[ox+s*dx,y1,z0]],m,sdir);
+   bedPatch(-2.22,-.88,.802,.915,'deltaDust',.001);
+   bedPatch(-.65,.58,.802,.895,'deltaDust',.001);
+   bedPatch(-2.18,-1.52,.802,.885,'deltaMud',.004);
+   bedPatch(-1.35,-.92,.802,.870,'deltaMud',.004);
+   bedPatch(-2.05,-1.72,.802,.855,'deltaMudDark',.007);
+   bedPatch(-.42,.18,.802,.860,'deltaMud',.004);
+   bedPatch(-2.24,-1.95,.802,.840,'deltaRust',.009);
+   bedPatch(-1.46,-1.32,.815,.985,'deltaRust',.008);
+   bedPatch(-.62,-.48,.815,.960,'deltaRust',.008);
+   bedPatch(.46,.64,.805,.920,'deltaRustDark',.008);
+   bedPatch(-1.95,-1.25,1.095,1.132,'deltaRust',.005);
+   bedPatch(-.25,.35,1.100,1.132,'deltaRustDark',.005);
+  }
+  // Rear tailgate mud splatter & rust along bottom lip.
+  const rz=-2.306,rdir=[0,0,-1];
+  const rPatch=(x0,x1,y0,y1,m,dz=0)=>add([[x0,y0,rz-dz],[x1,y0,rz-dz],[x1,y1,rz-dz],[x0,y1,rz-dz]],m,rdir);
+  rPatch(-.81,.81,.802,.915,'deltaDust',.001);
+  rPatch(-.79,-.36,.802,.890,'deltaMud',.004);
+  rPatch(.32,.79,.802,.895,'deltaMud',.004);
+  rPatch(-.68,-.44,.802,.855,'deltaMudDark',.007);
+  rPatch(.46,.72,.802,.860,'deltaMudDark',.007);
+  rPatch(-.28,.26,.802,.845,'deltaRust',.006);
+  rPatch(-.81,-.60,1.095,1.135,'deltaRust',.005);
+  rPatch(.55,.81,1.095,1.135,'deltaRust',.005);
+  // Dirt, soil & rust patches inside the flatbed floor.
+  const flPatch=(x0,x1,z0,z1,m,dy=0)=>add([[x0,.808+dy,z0],[x1,.808+dy,z0],[x1,.808+dy,z1],[x0,.808+dy,z1]],m,[0,1,0]);
+  flPatch(-.72,-.12,-2.15,-1.35,'deltaMud',.001);
+  flPatch(.08,.68,-1.85,-.75,'deltaMudDark',.002);
+  flPatch(-.65,.55,-.55,.45,'deltaDust',.001);
+  flPatch(-.74,-.32,.08,.58,'deltaMud',.003);
+  flPatch(.25,.72,-2.20,-1.65,'deltaRustDark',.003);
+  flPatch(-.45,.32,-1.20,-.65,'deltaRust',.002);
+  // Cab roof weathered dust & gutter rust.
+  const [,rf,rr]=sec(H);
+  add([[-.58,H+.005,rr+.14],[.58,H+.005,rr+.14],[.48,H+.005,rf-.18],[-.48,H+.005,rf-.18]],'deltaDust',[0,1,0]);
+  add([[-.72,H+.007,rr+.08],[-.56,H+.007,rr+.08],[-.58,H+.007,rf-.10],[-.72,H+.007,rf-.10]],'deltaRust',[0,1,0]);
+  add([[.56,H+.007,rr+.08],[.72,H+.007,rr+.08],[.72,H+.007,rf-.10],[.58,H+.007,rf-.10]],'deltaRust',[0,1,0]);
+ });
  return {faces:b.faces,precision:'DAIHATSU DELTA',construction:d.construction,axles,bt:1.23,R,plateFront:.548,plateRear:.588,badgeFront:1.060,badgeRear:1.035,cargoDimensions:[2.919,1.630]};
 }
