@@ -1,0 +1,28 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "c43",
+  "name": "Mercedes-AMG C 43 4MATIC (W206)",
+  "revision": "r4",
+  "format": "GLB",
+  "file": "models/approved/c43/r4.glb",
+  "bytes": 1096868,
+  "sha256": "bec0359c68a31b19c9b7add8c5fbb7435cc46e7f208e5d9019f62d5d7c83b2df",
+  "defaultColor": "#f5f4ee",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 14961,
+  "dimensions": {
+    "length": 4.791,
+    "width": 1.824,
+    "height": 1.45,
+    "wheelbase": 2.865
+  },
+  "decision": "approved",
+  "feedback": "Owner approved Mercedes-AMG C43 (W206) R4 (rebuilt W206 beltline, wide-shouldered tumblehome greenhouse, A-shape Panamericana grille, L-DRL headlights, horizontal wedge two-piece taillights, AMG diffuser & quad round exhausts).",
+  "approvedAt": "2027-01-01T09:19:30.525Z",
+  "deploymentAuthorized": false
+}
