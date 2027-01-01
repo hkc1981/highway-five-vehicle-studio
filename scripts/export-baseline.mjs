@@ -14,7 +14,7 @@ for(const [profile,list] of Object.entries(BRAND_CATALOG)){
   const c={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
   if(!c.length){[c.length,c.width,c.height]=dims[profile];c.truck=c.kind==='truck';}
   const id=brand.brand==='MERCEDES'?'c43':!brand.brand?profile:(brand.brand+'-'+brand.model).toLowerCase().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
-  for(const revision of id==='c43'?['r1','r2','r3']:id==='daihatsu-delta'||id==='tank'?['baseline','r2','r3']:id==='tesla-model-3'?['baseline','r2']:['baseline']){
+  for(const revision of id==='c43'?['r1','r2','r3','r4']:id==='daihatsu-delta'||id==='tank'?['baseline','r2','r3']:id==='tesla-model-3'?['baseline','r2']:['baseline']){
    c.reviewRevision=revision;
    const raw=c.kind==='tank'?getTankMesh(c,true):getVehicleMesh(c,true),mesh=c.kind==='tank'?{faces:[...raw.faces,...raw.turret]}:raw;
    const name=id+'-'+revision,bytes=meshToGLB(mesh,c.color||'#b6c1cb',vehicleMats,name);

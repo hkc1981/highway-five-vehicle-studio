@@ -11,6 +11,7 @@ import {model3ReviewV2} from './model3-review-v2.mjs';
 import {c43Mesh} from './c43-mesh.mjs';
 import {c43ReviewV2} from './c43-review-v2.mjs';
 import {c43ReviewV3} from './c43-review-v3.mjs';
+import {c43ReviewV4} from './c43-review-v4.mjs';
 import {corollaCrossMesh} from './corolla-cross-mesh.mjs';
 import {coachMesh} from './coach-mesh.mjs';
 import {m1a2tReviewV2} from './m1a2t-review-v2.mjs';
@@ -425,6 +426,7 @@ export function drawTankMesh(renderer,v,project,cs,front,night){
 }
 export function getVehicleMesh(v,detail){
  if(v.brand==='TESLA'&&v.reviewRevision==='r2'){const key='model3-review-r2:'+detail;if(!cache.has(key)){const m=model3ReviewV2(v,designFor(v),detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
+ if(v.brand==='MERCEDES'&&v.reviewRevision==='r4'){const key='c43-review-r4:'+detail;if(!cache.has(key)){const m=c43ReviewV4(v,designFor(v),detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
  if(v.brand==='MERCEDES'&&v.reviewRevision==='r3'){const key='c43-review-r3:'+detail;if(!cache.has(key)){const m=c43ReviewV3(v,designFor(v),detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
  if(v.brand==='MERCEDES'&&v.reviewRevision==='r2'){const key='c43-review-r2:'+detail;if(!cache.has(key)){const m=c43ReviewV2(v,designFor(v),detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
  const key=vehicleMeshKey(v,detail);
