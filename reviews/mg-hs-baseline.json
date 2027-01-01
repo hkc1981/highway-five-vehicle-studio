@@ -1,0 +1,28 @@
+{
+  "source": "Studio New Model",
+  "modelId": "mg-hs",
+  "name": "MG HS (2025 1.5T / 2.0T Trophy)",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/mg-hs/baseline.glb",
+  "bytes": 611632,
+  "sha256": "e1b520b9bed3b42f80d3f1678ca3eec65266705572a76cf88ddebae9fb2db081",
+  "defaultColor": "#262c32",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 8231,
+  "dimensions": {
+    "length": 4.61,
+    "width": 1.876,
+    "height": 1.685,
+    "wheelbase": 2.72
+  },
+  "decision": "approved",
+  "feedback": "Owner approved MG HS Trophy baseline geometry with default color set to black (#262c32).",
+  "approvedAt": "2027-01-01T06:17:23.995Z",
+  "deploymentAuthorized": false
+}
