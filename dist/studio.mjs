@@ -15,16 +15,17 @@ for(const [profile,list] of Object.entries(BRAND_CATALOG)){
   const id=(m.brand+'-'+m.model).toLowerCase().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||profile;
   const car={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
   if(!car.length){[car.length,car.width,car.height]=dims[profile];car.truck=car.kind==='truck';}
-  const c43=m.brand==='MERCEDES',m3=m.brand==='TESLA',delta=m.brand==='DAIHATSU',tank=profile==='tank',name=c43?'Mercedes-AMG C43':m.label||[m.brand,m.model].filter(Boolean).join(' ');
-  cars.push({id:c43?'c43':!m.brand?profile:id,profile,car,name,group:groups[profile],revisions:c43?[{id:'r3',label:'R3 · 依實車照微調',note:'W206：同色後視鏡、全圈鍍鉻窗框、黑全景頂、深框直瀑水箱罩'},{id:'r2',label:'R2 · 候選版',note:'W206：重做車頂、窗框、C 柱與車身比例'},{id:'r1',label:'R1 · 原遊戲版（已退回）',note:'原遊戲模型，輪廓太近似 Model 3'}]:m3?[{id:'r2',label:'R2 · Highland 實車照微調',note:'細長L勾頭燈、無前牌光滑車頭、C型蟹螯尾燈、黑鴨尾與拱形擴散器'},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:delta?[{id:'r3',label:'R3 · 農字置中＋車身髒污做舊',note:'車頭「農」字置中放大，新增泥汙、灰塵、鏽斑與做舊貨斗細節'},{id:'r2',label:'R2 · 修正車頭「農」字筆畫',note:'移除錯誤艹頭，改為正確 13 畫「農」（曲+辰）'},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:tank?[{id:'r2',label:'R2 · 國軍 M1A2T 實車比例重製',note:'7.93m車體/9.77m含砲管/3.66m寬、非對稱砲塔、LP-CROWS、CITV、GPS、120mm L/44長砲管、7對路輪與北約三色迷彩'},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:[{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]});
+  const c43=m.brand==='MERCEDES',m3=m.brand==='TESLA',delta=m.brand==='DAIHATSU',carry=m.brand==='SUZUKI'&&m.model==='CARRY',tank=profile==='tank',name=c43?'Mercedes-AMG C43':m.label||[m.brand,m.model].filter(Boolean).join(' ');
+  const revisions=c43?[{id:'r3',label:'R3 · 依實車照微調',note:'W206：同色後視鏡、全圈鍍鉻窗框、黑全景頂、深框直瀑水箱罩'},{id:'r2',label:'R2 · 候選版',note:'W206：重做車頂、窗框、C 柱與車身比例'},{id:'r1',label:'R1 · 原遊戲版（已退回）',note:'原遊戲模型，輪廓太近似 Model 3'}]:m3?[{id:'r2',label:'R2 · Highland 實車照微調',note:'細長L勾頭燈、無前牌光滑車頭、C型蟹螯尾燈、黑鴨尾與拱形擴散器'},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:delta?[{id:'r3',label:'R3 · 農字置中＋車身髒污做舊',note:'車頭「農」字置中放大，新增泥汙、灰塵、鏽斑與做舊貨斗細節'},{id:'r2',label:'R2 · 修正車頭「農」字筆畫',note:'移除錯誤艹頭，改為正確 13 畫「農」（曲+辰）'},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:carry?[{id:'r2-weathered',label:'R2 · 做舊髒污版（已核准）',note:'2025 Suzuki Carry：加入車身泥濺、貨台磨損微鏽、輪胎泥灰與前擋雨刷積塵',dirt:.65},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:tank?[{id:'r2',label:'R2 · 國軍 M1A2T 實車比例重製',note:'7.93m車體/9.77m含砲管/3.66m寬、非對稱砲塔、LP-CROWS、CITV、GPS、120mm L/44長砲管、7對路輪與北約三色迷彩'},{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]:[{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}];
+  cars.push({id:c43?'c43':!m.brand?profile:id,profile,car,name,group:groups[profile],revisions});
  });
 }
 let selected=cars.find(c=>c.id==='c43')||cars[0],revision=selected.revisions[0],record={},localAvailable=true;
 try{record=JSON.parse(localStorage.getItem('xueshan-vehicle-review-v1')||'{}')||{};}catch{localAvailable=false;}
 const rk=()=>selected.id+'/'+revision.id;
-const defaultStatus=(id,rev)=>id==='c43'&&rev==='r1'?'rejected':'pending';
+const defaultStatus=(id,rev)=>id==='c43'&&rev==='r1'?'rejected':id==='suzuki-carry'&&rev==='r2-weathered'?'approved':'pending';
 const labels={pending:'待審',rejected:'已退回',approved:'已核准・待整合'};
-const read=()=>record[rk()]||{status:defaultStatus(selected.id,revision.id),feedback:selected.id==='c43'&&revision.id==='r1'?'車身太像 Model 3，不通過。':''};
+const read=()=>record[rk()]||{status:defaultStatus(selected.id,revision.id),feedback:selected.id==='c43'&&revision.id==='r1'?'車身太像 Model 3，不通過。':selected.id==='suzuki-carry'&&revision.id==='r2-weathered'?'車主於 2027-01-01 核准做舊髒污版（65%），待另行指示整合至遊戲。':''};
 const save=patch=>{record[rk()]={...read(),...patch,updatedAt:new Date().toISOString()};try{localStorage.setItem('xueshan-vehicle-review-v1',JSON.stringify(record));}catch{localAvailable=false;}updateReview();renderList();};
 let yaw=.67,pitch=.29,zoom=1,gray=false,mesh=null,raf=0,loadSerial=0,paint='#f5f4ee',userRefs={};
 const canvas=el('vehicle'),ctx=canvas.getContext('2d'),stage=el('stage'),glbCanvas=el('glbCanvas');
@@ -133,7 +134,7 @@ function draw(){
  const s=Math.min(w*.83/(hi[0]-lo[0]),h*.74/(hi[1]-lo[1]))*zoom,ox=w*.5-(lo[0]+hi[0])*s*.5,oy=h*.46-(lo[1]+hi[1])*s*.5;
  const project=p=>{const q=raw(p);return [ox+q[0]*s,oy+q[1]*s,q[2]];};
  ctx.save();ctx.translate(ox,oy);ctx.scale(1,Math.max(.16,sy*.63));const shadowR=Math.max(70,Math.min(w*.47,(hi[0]-lo[0])*s*.55));const shadow=ctx.createRadialGradient(0,0,0,0,0,shadowR);shadow.addColorStop(0,'#17252660');shadow.addColorStop(.65,'#26373934');shadow.addColorStop(1,'#34484a00');ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(0,0,shadowR,shadowR*.75,0,0,Math.PI*2);ctx.fill();ctx.restore();
- drawRaster(ctx,rasterVehicle(mesh,{...selected.car,color:gray?'#a7a7a5':paint},project,vehicleMats,{view:[si*cy,sy,co*cy],power:1.16,viewport:[w,h],maxDimension:1200,maxPixels:600000}));
+ drawRaster(ctx,rasterVehicle(mesh,{...selected.car,color:gray?'#a7a7a5':paint},project,vehicleMats,{view:[si*cy,sy,co*cy],power:1.16,viewport:[w,h],maxDimension:1200,maxPixels:600000,dirt:gray?0:(revision.dirt||0)}));
 }
 function resize(){const scale=Math.min(devicePixelRatio||1,1.5),r=stage.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*scale));canvas.height=Math.max(1,Math.round(r.height*scale));glbCanvas.width=canvas.width;glbCanvas.height=canvas.height;schedule();}
 new ResizeObserver(resize).observe(stage);
@@ -158,7 +159,7 @@ el('exportReview').onclick=()=>download('vehicle-review.json',JSON.stringify({so
 el('exportGLB').onclick=()=>{
  if(!ready)return;
  if(revision.external){download(revision.entry.fileName,revision.entry.blob,'model/gltf-binary');return;}
- if(mesh){const name=selected.id+'-'+revision.id;download(name+'.glb',meshToGLB(mesh,paint,vehicleMats,name),'model/gltf-binary');}
+ if(mesh){const name=selected.id+'-'+revision.id;download(name+'.glb',meshToGLB(mesh,paint,vehicleMats,name,{dirt:revision.dirt||0}),'model/gltf-binary');}
 };
 glbCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(revision.external){ready=false;el('approve').disabled=true;el('loading').hidden=false;el('loading').textContent='顯示資源已中斷，請重新選擇模型。';}});
 glbCanvas.addEventListener('webglcontextrestored',()=>{viewer=null;if(revision.external)updateRevision();});

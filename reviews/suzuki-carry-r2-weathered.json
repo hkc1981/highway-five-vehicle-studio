@@ -1,0 +1,38 @@
+{
+  "source": "Alpha 1.9.7",
+  "modelId": "suzuki-carry",
+  "name": "SUZUKI CARRY",
+  "revision": "r2-weathered",
+  "format": "GLB",
+  "file": "models/approved/suzuki-carry/r2-weathered.glb",
+  "bytes": 1602664,
+  "sha256": "8c2a0466966ef34b5e781073f0529c84beeac7585e17a7f48389c0b702814eb8",
+  "defaultColor": "#f5f4ee",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 13156,
+  "dimensions": {
+    "length": 4.195,
+    "width": 1.765,
+    "height": 1.905,
+    "wheelbase": 2.205
+  },
+  "weathering": {
+    "dirt": 0.65,
+    "features": [
+      "lower-body and wheel-arch road-spray mud",
+      "mud splatters and rain streaks",
+      "cargo tray scuffs and light rust",
+      "dusty tires and brake-dusted steel rims",
+      "windshield wiper-arc dust contrast"
+    ]
+  },
+  "decision": "approved",
+  "feedback": "Owner approved weathered Suzuki Carry (65% dirt) in review session. Preserves baseline unchanged.",
+  "approvedAt": "2027-01-01T09:13:45.736Z",
+  "deploymentAuthorized": false
+}

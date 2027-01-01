@@ -73,17 +73,21 @@ export function parseGLB(buffer){
  const images=(doc.images||[]).map(img=>{if(img.uri)return dataURI(img.uri);const v=viewOf(img.bufferView);return {bytes:new Uint8Array(v.buffer,v.byteOffset,v.byteLength),mime:img.mimeType||'image/png'};});
  return {primitives,images,textures:doc.textures||[],samplers:doc.samplers||[],bounds,triangles,vertices,animations:doc.animations?.length||0,extensions:doc.extensionsUsed||[]};
 }
+import {applyWeathering} from './weathering.mjs';
 const align4=n=>(n+3)&~3;
 const srgb=x=>{x=x/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);};
-export function meshToGLB(mesh,paint,vehicleMats,name='vehicle'){
- const chunks=[],views=[],accessors=[],primitives=[],materials=[],groups=new Map();let offset=0;
+export function meshToGLB(mesh,paint,vehicleMats,name='vehicle',options={}){
+ const dirt=options?.dirt||0,chunks=[],views=[],accessors=[],primitives=[],materials=[],groups=new Map();let offset=0;
  function append(a,target){const v=views.length;views.push({buffer:0,byteOffset:offset,byteLength:a.byteLength,target});chunks.push({offset,bytes:new Uint8Array(a.buffer,a.byteOffset,a.byteLength)});offset+=align4(a.byteLength);return v;}
- for(const f of mesh.faces){let g=groups.get(f.mat);if(!g){g={pos:[],norm:[]};groups.set(f.mat,g);}for(let k=1;k<f.v.length-1;k++)for(const i of [0,k,k+1]){g.pos.push(...f.v[i]);g.norm.push(...(f.normals?.[i]||f.n||[0,1,0]));}}
  const rgb=[1,3,5].map(i=>parseInt(paint.slice(i,i+2),16));
+ const baseColorFor=mat=>mat.startsWith('paint')?rgb:vehicleMats[mat]||({head:[215,225,232],ledWhite:[245,250,255],tail:[159,20,28],ledRed:[230,43,30],reverse:[160,170,174]})[mat]||rgb;
+ for(const f of mesh.faces){let g=groups.get(f.mat);if(!g){g={pos:[],norm:[],col:[]};groups.set(f.mat,g);}const bc=baseColorFor(f.mat);for(let k=1;k<f.v.length-1;k++)for(const i of [0,k,k+1]){const pt=f.v[i];g.pos.push(...pt);g.norm.push(...(f.normals?.[i]||f.n||[0,1,0]));if(dirt>0.001){const wc=applyWeathering(bc[0],bc[1],bc[2],pt[0],pt[1],pt[2],f.mat,f.part,dirt);g.col.push(srgb(wc[0]),srgb(wc[1]),srgb(wc[2]),1);}}}
  for(const [mat,g] of groups){const pos=Float32Array.from(g.pos),norms=Float32Array.from(g.norm),count=pos.length/3,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pos.length;i++){min[i%3]=Math.min(min[i%3],pos[i]);max[i%3]=Math.max(max[i%3],pos[i]);}
  const pi=accessors.length;accessors.push({bufferView:append(pos,34962),componentType:5126,count,type:'VEC3',min,max},{bufferView:append(norms,34962),componentType:5126,count,type:'VEC3'});
- let color=mat.startsWith('paint')?rgb:vehicleMats[mat]||({head:[215,225,232],ledWhite:[245,250,255],tail:[159,20,28],ledRed:[230,43,30],reverse:[160,170,174]})[mat]||rgb;
- const material=materials.length;materials.push({name:mat,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color.map(srgb),1],metallicFactor:mat.startsWith('paint')?.55:mat.includes('rim')?.8:0,roughnessFactor:mat.startsWith('paint')?.32:.72}});primitives.push({attributes:{POSITION:pi,NORMAL:pi+1},material,mode:4});}
+ const attrs={POSITION:pi,NORMAL:pi+1};
+ if(dirt>0.001){const cols=Float32Array.from(g.col);accessors.push({bufferView:append(cols,34962),componentType:5126,count,type:'VEC4'});attrs.COLOR_0=pi+2;}
+ const color=baseColorFor(mat);
+ const material=materials.length;materials.push({name:mat,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:dirt>0.001?[1,1,1,1]:[...color.map(srgb),1],metallicFactor:mat.startsWith('paint')?(dirt>0.001?.28:.55):mat.includes('rim')?.8:0,roughnessFactor:mat.startsWith('paint')?(dirt>0.001?.64:.32):.72}});primitives.push({attributes:attrs,material,mode:4});}
  const doc={asset:{version:'2.0',generator:'Xueshan Vehicle Studio'},scene:0,scenes:[{nodes:[0]}],nodes:[{name,mesh:0}],meshes:[{name,primitives}],materials,accessors,bufferViews:views,buffers:[{byteLength:offset}]};
  const json=new TextEncoder().encode(JSON.stringify(doc)),jsonLen=align4(json.length),total=12+8+jsonLen+8+offset,out=new Uint8Array(total),dv=new DataView(out.buffer);dv.setUint32(0,MAGIC,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,jsonLen,true);dv.setUint32(16,JSON_CHUNK,true);out.fill(32,20,20+jsonLen);out.set(json,20);dv.setUint32(20+jsonLen,offset,true);dv.setUint32(24+jsonLen,BIN_CHUNK,true);for(const c of chunks)out.set(c.bytes,28+jsonLen+c.offset);return out;
 }

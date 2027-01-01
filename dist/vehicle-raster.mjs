@@ -1,3 +1,4 @@
+import {applyWeathering} from './weathering.mjs';
 // Small CPU depth-buffer renderer for the showroom and near Canvas-fallback vehicles.
 // Rasterizes the actual triangles (no generated picture/vehicle stock asset).
 // GPU mode uses the same welded normals and the existing PBR shader.
@@ -34,7 +35,7 @@ function colour(mat,n,V,paint,materials,v,indoor,power){
  return base.map(x=>clamp((x*light+reflection)*power*(indoor?.85:1),0,255));
 }
 export function rasterVehicle(mesh,v,project,materials,options={}){
- const {view=[.55,.33,-.77],indoor=false,power=1,viewport=null,maxDimension=640,maxPixels=190000}=options;
+ const {view=[.55,.33,-.77],indoor=false,power=1,viewport=null,maxDimension=640,maxPixels=190000,dirt=0}=options;
  const V=unit(view),pts=new Map(),paint=baseRgb(v.color);
  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
  for(const f of mesh.faces)for(const p of f.v){if(pts.has(p))continue;const q=project(p);if(!q||!q.every(Number.isFinite))return null;pts.set(p,q);left=Math.min(left,q[0]);right=Math.max(right,q[0]);top=Math.min(top,q[1]);bottom=Math.max(bottom,q[1]);}
@@ -46,22 +47,24 @@ export function rasterVehicle(mesh,v,project,materials,options={}){
  for(const q of pts.values()){q[0]=(q[0]-left)*scale;q[1]=(q[1]-top)*scale;}
  const cached=new Map();
  function vertexColour(f,n){const k=f.mat+':'+Math.round(n[0]*128)+','+Math.round(n[1]*128)+','+Math.round(n[2]*128);let c=cached.get(k);if(!c){c=colour(f.mat,n,V,paint,materials,v,indoor,power);cached.set(k,c);}return c;}
- const tri=(a,b,c,ac,bc,cc)=>{
+ const tri=(a,b,c,wa,wb,wc,ac,bc,cc,mat,part)=>{
   const x0=a[0],y0=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1],dx1=x1-x0,dy1=y1-y0,dx2=x2-x0,dy2=y2-y0,area=dx1*dy2-dy1*dx2;
   if(Math.abs(area)<1e-5)return;
   const xmin=Math.max(0,Math.floor(Math.min(x0,x1,x2))),xmax=Math.min(width-1,Math.ceil(Math.max(x0,x1,x2))),ymin=Math.max(0,Math.floor(Math.min(y0,y1,y2))),ymax=Math.min(height-1,Math.ceil(Math.max(y0,y1,y2)));
   if(xmax<xmin||ymax<ymin)return;const ia=1/area,du=dy2*ia,dv=-dy1*ia;
   for(let y=ymin;y<=ymax;y++){let py=y+.5-y0,px=xmin+.5-x0,u=(px*dy2-py*dx2)*ia,t=(dx1*py-dy1*px)*ia;
    for(let x=xmin;x<=xmax;x++,u+=du,t+=dv){const w=1-u-t;if(w<-.00001||u<-.00001||t<-.00001)continue;
-    const z=a[2]*w+b[2]*u+c[2]*t,k=y*width+x;if(z<depth[k])continue;depth[k]=z;const i=k*4;
-    rgba[i]=ac[0]*w+bc[0]*u+cc[0]*t;rgba[i+1]=ac[1]*w+bc[1]*u+cc[1]*t;rgba[i+2]=ac[2]*w+bc[2]*u+cc[2]*t;rgba[i+3]=255;
+    const z=a[2]*w+b[2]*u+c[2]*t,k=y*width+x;if(z<depth[k])continue;depth[k]=z;
+    let cr=ac[0]*w+bc[0]*u+cc[0]*t,cg=ac[1]*w+bc[1]*u+cc[1]*t,cb=ac[2]*w+bc[2]*u+cc[2]*t;
+    if(dirt>0.001){const dcol=applyWeathering(cr,cg,cb,wa[0]*w+wb[0]*u+wc[0]*t,wa[1]*w+wb[1]*u+wc[1]*t,wa[2]*w+wb[2]*u+wc[2]*t,mat,part,dirt);cr=dcol[0];cg=dcol[1];cb=dcol[2];}
+    const i=k*4;rgba[i]=cr;rgba[i+1]=cg;rgba[i+2]=cb;rgba[i+3]=255;
    }
   }
  };
  for(const f of mesh.faces){
   // Mesh parts are double-sided where necessary. Depth resolves the front/back covers, pillars and wheel cutouts.
   const p=f.v.map(x=>pts.get(x)),n=f.normals||f.v.map(()=>f.n),cs=n.map(x=>vertexColour(f,x));
-  for(let k=1;k<p.length-1;k++)tri(p[0],p[k],p[k+1],cs[0],cs[k],cs[k+1]);
+  for(let k=1;k<p.length-1;k++)tri(p[0],p[k],p[k+1],f.v[0],f.v[k],f.v[k+1],cs[0],cs[k],cs[k+1],f.mat,f.part);
  }
  return {rgba,width,height,left,top,ww,hh,scale};
 }
