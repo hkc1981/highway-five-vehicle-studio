@@ -1,0 +1,7 @@
+exports/
+node_modules/
+.DS_Store
+.env
+.env.*
+.openai/
+*.local.json

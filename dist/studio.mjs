@@ -1,0 +1,165 @@
+import {BRAND_CATALOG,branded} from './catalog.mjs';
+import {designFor} from './model-designs.mjs';
+import {getVehicleMesh,getTankMesh,vehicleMats} from './vehicle-mesh.mjs';
+import {rasterVehicle,drawRaster} from './vehicle-raster.mjs';
+import {parseGLB,meshToGLB} from './glb-model.mjs';
+import {GLBViewer} from './glb-viewer.mjs';
+import {allModels,putModel,sha256} from './model-storage.mjs';
+const $=s=>document.querySelector(s), el=id=>document.getElementById(id);
+const groups={passenger:'乘用車',minitruck:'小貨車',van:'箱型車',delivery:'貨車',truck:'貨車',coach:'客運',tank:'特殊車輛'};
+const dims={delivery:[6.8,2.13,2.71],truck:[10.5,2.45,3.4],coach:[11.8,2.47,3.5],tank:[7.2,2.87,2.55]};
+const cars=[];
+for(const [profile,list] of Object.entries(BRAND_CATALOG)){
+ if(profile==='taxi')continue;
+ list.forEach((m,i)=>{
+  const id=(m.brand+'-'+m.model).toLowerCase().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||profile;
+  const car={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
+  if(!car.length){[car.length,car.width,car.height]=dims[profile];car.truck=car.kind==='truck';}
+  const c43=m.brand==='MERCEDES',name=c43?'Mercedes-AMG C43':m.label||[m.brand,m.model].filter(Boolean).join(' ');
+  cars.push({id:c43?'c43':!m.brand?profile:id,profile,car,name,group:groups[profile],revisions:c43?[{id:'r2',label:'R2 · 新候選版',note:'W206：重做車頂、窗框、C 柱與車身比例'},{id:'r1',label:'R1 · 原遊戲版（已退回）',note:'原遊戲模型，輪廓太近似 Model 3'}]:[{id:'baseline',label:'原遊戲版 · Alpha 1.9.7',note:'現有模型獨立審查，不代表已驗收'}]});
+ });
+}
+let selected=cars.find(c=>c.id==='c43')||cars[0],revision=selected.revisions[0],record={},localAvailable=true;
+try{record=JSON.parse(localStorage.getItem('xueshan-vehicle-review-v1')||'{}')||{};}catch{localAvailable=false;}
+const rk=()=>selected.id+'/'+revision.id;
+const defaultStatus=(id,rev)=>id==='c43'&&rev==='r1'?'rejected':'pending';
+const labels={pending:'待審',rejected:'已退回',approved:'已核准・待整合'};
+const read=()=>record[rk()]||{status:defaultStatus(selected.id,revision.id),feedback:selected.id==='c43'&&revision.id==='r1'?'車身太像 Model 3，不通過。':''};
+const save=patch=>{record[rk()]={...read(),...patch,updatedAt:new Date().toISOString()};try{localStorage.setItem('xueshan-vehicle-review-v1',JSON.stringify(record));}catch{localAvailable=false;}updateReview();renderList();};
+let yaw=.67,pitch=.29,zoom=1,gray=false,mesh=null,raf=0,loadSerial=0,paint='#f5f4ee',userRefs={};
+const canvas=el('vehicle'),ctx=canvas.getContext('2d'),stage=el('stage'),glbCanvas=el('glbCanvas');
+let viewer=null,glbModel=null,ready=false,importing=false;
+function message(text='',error=false){el('importMessage').textContent=text;el('importMessage').classList.toggle('error',error);}
+function updateDimensions(){
+ if(revision.external&&revision.entry.bounds){
+  const {min,max}=revision.entry.bounds,sz=max.map((v,i)=>v-min[i]),swap=(revision.entry.orientation||0)%2!==0;
+  el('dimensions').textContent=[sz[swap?0:2],sz[swap?2:0],sz[1]].map(v=>v.toFixed(2)).join(' × ')+' m';
+ }else el('dimensions').textContent=[selected.car.length,selected.car.width,selected.car.height].map(v=>v.toFixed(2)).join(' × ')+' m';
+}
+function revisionOptions(){el('revision').replaceChildren(...selected.revisions.map(r=>new Option(r.label,r.id)));el('revision').value=revision.id;}
+function asRevision(entry){return {id:'glb-'+entry.hash,label:'GLB · '+entry.fileName,note:'外部候選 · '+(entry.size/1048576).toFixed(2)+' MB · '+entry.hash.slice(0,10),external:true,entry};}
+function register(entry){
+ const m=cars.find(c=>c.id===entry.modelId);if(!m)return null;
+ const existing=m.revisions.find(r=>r.id==='glb-'+entry.hash);if(existing)return existing;
+ const r=asRevision(entry);m.revisions.unshift(r);return r;
+}
+async function restore(){
+ try{const entries=await allModels();entries.sort((a,b)=>(a.addedAt||'').localeCompare(b.addedAt||'')).forEach(register);renderList();revisionOptions();if(entries.length)message('已恢復 '+entries.length+' 個本機 GLB 候選版本');}
+ catch{message('此瀏覽器無法讀取本機模型庫，仍可匯入本次候選。',true);}
+}
+async function importFiles(files){
+ if(importing||!files.length)return;importing=true;el('importGLB').disabled=true;const target=selected;let newest=null,ok=0,errors=[];
+ for(const file of files){
+  try{
+   if(!file.name.toLowerCase().endsWith('.glb'))throw Error('只接受 .glb 檔案');
+   if(file.size>100*1024*1024)throw Error('單檔超過 100 MB');
+   message('正在讀取 '+file.name+'…');
+   const bytes=await file.arrayBuffer(),hash=await sha256(bytes);
+   let r=target.revisions.find(r=>r.id==='glb-'+hash);
+   if(!r){const model=parseGLB(bytes);const entry={key:target.id+'/'+hash,modelId:target.id,hash,fileName:file.name,size:file.size,blob:file,bounds:model.bounds,triangles:model.triangles,orientation:0,addedAt:new Date().toISOString()};
+    try{await putModel(entry);entry.persisted=true;}catch{entry.persisted=false;errors.push(file.name+'：本機儲存空間不足，僅保留至本頁關閉');}
+    r=register(entry);
+   }
+   newest=r;ok++;
+  }catch(e){errors.push(file.name+'：'+e.message);}
+ }
+ importing=false;el('importGLB').disabled=false;renderList();if(selected===target&&newest){revision=newest;revisionOptions();setView('three');updateRevision();}
+ message((ok?'已加入 '+ok+' 個 GLB 候選。':'')+(errors.length?' '+errors.join('；'):' 模型僅保存於目前瀏覽器。'),errors.length>0);
+}
+el('importGLB').onclick=()=>el('glbInput').click();
+el('glbInput').onchange=e=>{const files=[...e.target.files];e.target.value='';importFiles(files);};
+el('orientGLB').onclick=async()=>{
+ if(!revision.external)return;
+ const entry=revision.entry;entry.orientation=((entry.orientation||0)+1)%4;updateDimensions();schedule();
+ try{await putModel(entry);}catch{message('車頭校正只保留於本次頁面。',true);}
+};
+
+function rebuild(){
+ const c={...selected.car,reviewRevision:revision.id, color:paint};
+ if(c.kind==='tank'){const t=getTankMesh(c,true),faces=[...t.faces,...t.turret];mesh={faces,triangleCount:faces.reduce((s,f)=>s+f.v.length-2,0)};}
+ else mesh=getVehicleMesh(c,true);
+ el('triangles').textContent=mesh.triangleCount.toLocaleString()+' 面';el('loading').hidden=true;ready=true;el('approve').disabled=false;el('exportGLB').disabled=false;schedule();
+}
+function renderList(){
+ const list=el('modelList');list.replaceChildren();
+ let last='';
+ for(const m of cars){
+  if(m.group!==last){const title=document.createElement('div');title.className='category-label';title.textContent=m.group;list.append(title);last=m.group;}
+  const button=document.createElement('button');button.className='model'+(m===selected?' selected':'');button.type='button';
+  const cell=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=m.name;small.textContent=m.car.kind==='car'?designFor(m.car)?.year||m.group:m.group;cell.append(strong,small);
+  const dot=document.createElement('span');const r=m.revisions[0].id;dot.className='dot '+(record[m.id+'/'+r]?.status||defaultStatus(m.id,r));button.append(cell,dot);button.onclick=()=>selectModel(m);list.append(button);
+ }el('mobileModel').value=selected.id;el('count').textContent=cars.length+' 款';
+}
+function updateReview(){
+ const data=read();el('status').textContent=labels[data.status];el('status').className='status '+data.status;el('reviewId').textContent=revision.id.toUpperCase();
+ el('reviewNote').textContent=(localAvailable?(data.status==='approved'?'此版本已核准，尚未整合至遊戲。':'審查結果保存在此瀏覽器；核准不會自動部署到遊戲。'):'此瀏覽器無法永久保存；請匯出審查紀錄。');
+}
+function updateRef(){
+ const id=selected.id,url=userRefs[id]||null;el('refImage').hidden=!url;el('refEmpty').hidden=!!url;
+ if(url)el('refImage').src=url;el('refCaption').textContent=userRefs[id]?'本次上傳的參考照片（此頁暫存）':'';
+}
+function updateRevision(){
+ el('subtitle').textContent=revision.note;el('feedback').value=read().feedback||'';updateReview();mesh=null;glbModel=null;ready=false;viewer?.clean();glbCanvas.hidden=true;
+ el('paint').disabled=!!revision.external;el('orientGLB').hidden=!revision.external;el('approve').disabled=true;el('exportGLB').disabled=true;
+ el('wire').setAttribute('aria-pressed',String(gray=false));updateDimensions();
+ el('loading').textContent='載入車型中…';el('loading').hidden=false;el('triangles').textContent='—';const seq=++loadSerial,rev=revision;
+ schedule();
+ requestAnimationFrame(async()=>{if(seq!==loadSerial)return;try{
+  if(!rev.external){rebuild();return;}
+  const bytes=await rev.entry.blob.arrayBuffer();if(seq!==loadSerial)return;const model=parseGLB(bytes);if(seq!==loadSerial)return;
+  viewer??=new GLBViewer(glbCanvas);if(!(await viewer.load(model))||seq!==loadSerial)return;
+  glbModel=model;glbCanvas.hidden=false;rev.entry.bounds=model.bounds;updateDimensions();
+  el('triangles').textContent=model.triangles.toLocaleString()+' 面';el('loading').hidden=true;ready=true;el('approve').disabled=false;el('exportGLB').disabled=false;schedule();
+ }catch(e){if(seq!==loadSerial)return;el('loading').textContent='模型載入失敗：'+e.message;console.error(e);}});
+}
+function selectModel(m){
+ selected=m;revision=m.revisions[0];paint=m.id==='c43'?'#f5f4ee':m.car.color||'#b6c1cb';el('paint').value=paint;
+ el('category').textContent=m.group;el('name').textContent=m.name;el('dimensions').textContent=[m.car.length,m.car.width,m.car.height].map(v=>v.toFixed(2)).join(' × ')+' m';
+ revisionOptions();
+ updateRef();renderList();setView('three');updateRevision();
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});}
+function draw(){
+ const w=canvas.width,h=canvas.height;if(!w||!h)return;
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#d2dadb');bg.addColorStop(.6,'#b1babb');bg.addColorStop(1,'#788788');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ if(glbModel&&viewer){
+  ctx.save();ctx.translate(w*.5,h*.70);ctx.scale(1,.19);const radius=w*.37,shadow=ctx.createRadialGradient(0,0,0,0,0,radius);shadow.addColorStop(0,'#17252648');shadow.addColorStop(1,'#34484a00');ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+  viewer.draw(yaw+(revision.entry.orientation||0)*Math.PI/2,pitch,zoom,gray);return;
+ }
+ if(!mesh)return;
+ const co=Math.cos(yaw),si=Math.sin(yaw),cy=Math.cos(pitch),sy=Math.sin(pitch);
+ const raw=([x,y,z])=>[-x*co+z*si,(x*si+z*co)*sy-y*cy,x*si*cy+z*co*cy+y*sy];
+ let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];for(const f of mesh.faces)for(const p of f.v){const q=raw(p);for(let i=0;i<2;i++){lo[i]=Math.min(lo[i],q[i]);hi[i]=Math.max(hi[i],q[i]);}}
+ const s=Math.min(w*.83/(hi[0]-lo[0]),h*.74/(hi[1]-lo[1]))*zoom,ox=w*.5-(lo[0]+hi[0])*s*.5,oy=h*.46-(lo[1]+hi[1])*s*.5;
+ const project=p=>{const q=raw(p);return [ox+q[0]*s,oy+q[1]*s,q[2]];};
+ ctx.save();ctx.translate(ox,oy);ctx.scale(1,Math.max(.16,sy*.63));const shadowR=Math.max(70,Math.min(w*.47,(hi[0]-lo[0])*s*.55));const shadow=ctx.createRadialGradient(0,0,0,0,0,shadowR);shadow.addColorStop(0,'#17252660');shadow.addColorStop(.65,'#26373934');shadow.addColorStop(1,'#34484a00');ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(0,0,shadowR,shadowR*.75,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ drawRaster(ctx,rasterVehicle(mesh,{...selected.car,color:gray?'#a7a7a5':paint},project,vehicleMats,{view:[si*cy,sy,co*cy],power:1.16,viewport:[w,h],maxDimension:1200,maxPixels:600000}));
+}
+function resize(){const scale=Math.min(devicePixelRatio||1,1.5),r=stage.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*scale));canvas.height=Math.max(1,Math.round(r.height*scale));glbCanvas.width=canvas.width;glbCanvas.height=canvas.height;schedule();}
+new ResizeObserver(resize).observe(stage);
+const views={three:[.67,.29],front:[0,.07],side:[Math.PI/2,.035],rear:[Math.PI,.07],rear3:[Math.PI+.67,.29],top:[0,Math.PI/2-.01]};
+function setView(id){[yaw,pitch]=views[id];zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));schedule();}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+const clearViews=()=>document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),zoomBy=f=>{zoom=clamp(zoom*f,.65,2.4);schedule();};
+el('zoomIn').onclick=()=>zoomBy(1.16);el('zoomOut').onclick=()=>zoomBy(1/1.16);el('reset').onclick=()=>setView('three');
+let points=new Map();canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);});
+canvas.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;let p=points.get(e.pointerId);if(points.size===2){const other=[...points].find(([k])=>k!==e.pointerId)[1],a=Math.hypot(p[0]-other[0],p[1]-other[1])||1,b=Math.hypot(e.clientX-other[0],e.clientY-other[1])||1;zoomBy(b/a);}else{yaw+=(e.clientX-p[0])*.012;pitch=clamp(pitch-(e.clientY-p[1])*.009,-.1,Math.PI/2-.01);clearViews();schedule();}points.set(e.pointerId,[e.clientX,e.clientY]);});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>points.delete(e.pointerId));
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015));},{passive:false});
+el('paint').oninput=e=>{paint=e.target.value;gray=false;el('wire').setAttribute('aria-pressed','false');schedule();};el('wire').onclick=()=>{gray=!gray;el('wire').setAttribute('aria-pressed',String(gray));schedule();};
+el('mobileModel').replaceChildren(...cars.map(c=>new Option(c.name,c.id)));el('mobileModel').onchange=e=>selectModel(cars.find(c=>c.id===e.target.value));
+el('revision').onchange=e=>{revision=selected.revisions.find(r=>r.id===e.target.value);updateRevision();};
+el('feedback').oninput=e=>save({feedback:e.target.value});
+for(const [id,status] of [['pending','pending'],['reject','rejected'],['approve','approved']])el(id).onclick=()=>{if(status==='approved'&&!ready)return;save({status,feedback:el('feedback').value});};
+el('refInput').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(userRefs[selected.id])URL.revokeObjectURL(userRefs[selected.id]);userRefs[selected.id]=URL.createObjectURL(f);updateRef();e.target.value='';};
+function download(name,content,type){const blob=content instanceof Blob?content:new Blob([content],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
+el('exportReview').onclick=()=>download('vehicle-review.json',JSON.stringify({source:'Alpha 1.9.7',exportedAt:new Date().toISOString(),records:cars.flatMap(m=>m.revisions.map(r=>({modelId:m.id,name:m.name,revision:r.id,...(r.external?{format:'GLB',sha256:r.entry.hash,fileName:r.entry.fileName,orientationDegrees:(r.entry.orientation||0)*90,triangles:r.entry.triangles,bounds:r.entry.bounds}:{}),...(record[m.id+'/'+r.id]||{status:defaultStatus(m.id,r.id),feedback:''})})))},null,2),'application/json');
+el('exportGLB').onclick=()=>{
+ if(!ready)return;
+ if(revision.external){download(revision.entry.fileName,revision.entry.blob,'model/gltf-binary');return;}
+ if(mesh){const name=selected.id+'-'+revision.id;download(name+'.glb',meshToGLB(mesh,paint,vehicleMats,name),'model/gltf-binary');}
+};
+glbCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(revision.external){ready=false;el('approve').disabled=true;el('loading').hidden=false;el('loading').textContent='顯示資源已中斷，請重新選擇模型。';}});
+glbCanvas.addEventListener('webglcontextrestored',()=>{viewer=null;if(revision.external)updateRevision();});
+selectModel(selected);restore();

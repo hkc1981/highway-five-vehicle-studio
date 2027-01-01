@@ -1,0 +1,29 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {BRAND_CATALOG,branded} from '../dist/catalog.mjs';
+import {getVehicleMesh,getTankMesh,vehicleMats} from '../dist/vehicle-mesh.mjs';
+import {meshToGLB} from '../dist/glb-model.mjs';
+
+const out=process.argv[2]||'exports',dims={delivery:[6.8,2.13,2.71],truck:[10.5,2.45,3.4],coach:[11.8,2.47,3.5],tank:[7.2,2.87,2.55]};
+await mkdir(out,{recursive:true});
+const records=[];
+for(const [profile,list] of Object.entries(BRAND_CATALOG)){
+ if(profile==='taxi')continue;
+ for(const [i,brand] of list.entries()){
+  const c={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
+  if(!c.length){[c.length,c.width,c.height]=dims[profile];c.truck=c.kind==='truck';}
+  const id=brand.brand==='MERCEDES'?'c43':!brand.brand?profile:(brand.brand+'-'+brand.model).toLowerCase().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
+  for(const revision of id==='c43'?['r1','r2']:['baseline']){
+   c.reviewRevision=revision;
+   const raw=c.kind==='tank'?getTankMesh(c,true):getVehicleMesh(c,true),mesh=c.kind==='tank'?{faces:[...raw.faces,...raw.turret]}:raw;
+   const name=id+'-'+revision,bytes=meshToGLB(mesh,c.color||'#b6c1cb',vehicleMats,name);
+   const file=name+'.glb',sha256=createHash('sha256').update(bytes).digest('hex'),triangles=mesh.faces.reduce((s,f)=>s+f.v.length-2,0);
+   await writeFile(join(out,file),bytes);
+   records.push({modelId:id,revision,file,sha256,triangles,status:id==='c43'&&revision==='r1'?'rejected':'pending'});
+   console.log(file,triangles.toLocaleString(),'triangles');
+  }
+ }
+}
+await writeFile(join(out,'manifest.json'),JSON.stringify({source:'Game Alpha 1.9.7 / review candidates',generatedAt:new Date().toISOString(),models:records},null,2)+'\n');
+console.log(records.length+' GLB revisions exported to '+out);
