@@ -9,7 +9,7 @@ for(const [profile,list] of Object.entries(BRAND_CATALOG)){
  for(const [i,m] of list.entries()){
  const v={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
  if(!v.length){[v.length,v.width,v.height]=dims[profile];v.truck=v.kind==='truck';}
- for(const r of m.brand==='MERCEDES'?['r1','r2','r3','r4']:m.brand==='DAIHATSU'||profile==='tank'?['baseline','r2','r3']:m.brand==='TESLA'?['baseline','r2']:['baseline']){
+ for(const r of m.brand==='MERCEDES'?['r1','r2','r3','r4']:m.brand==='DAIHATSU'||profile==='tank'?['baseline','r2','r3']:m.brand==='TESLA'||profile==='truck'?['baseline','r2']:['baseline']){
  v.reviewRevision=r;const raw=v.kind==='tank'?getTankMesh(v,true):getVehicleMesh(v,true),mesh=v.kind==='tank'?{faces:[...raw.faces,...raw.turret]}:raw,triangles=mesh.faces.reduce((s,f)=>s+f.v.length-2,0);const encoded=meshToGLB(mesh,'#c9ced5',vehicleMats,m.model),decoded=parseGLB(encoded.buffer);assert.equal(decoded.triangles,triangles);assert.ok(decoded.bounds.max.every((x,i)=>x>decoded.bounds.min[i]));assert.ok(decoded.primitives.length);checked++;console.log(m.model,r,decoded.triangles,encoded.length);
  }
  }
