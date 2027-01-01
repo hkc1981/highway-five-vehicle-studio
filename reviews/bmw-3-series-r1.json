@@ -1,0 +1,51 @@
+{
+  "modelId": "bmw-3-series",
+  "name": "BMW 3 SERIES",
+  "brand": "BMW",
+  "model": "3 SERIES",
+  "generation": "G20 LCI (320i / 330i M Sport)",
+  "revision": "r1",
+  "status": "approved",
+  "decision": "approved",
+  "approvedBy": "owner",
+  "approvedAt": "2027-01-01T09:22:15Z",
+  "gameIntegrationAuthorized": false,
+  "defaultColor": {
+    "name": "曜石黑",
+    "hex": "#262c32",
+    "catalogIndex": 3
+  },
+  "format": "GLB",
+  "file": "models/approved/bmw-3-series-r1.glb",
+  "bytes": 912176,
+  "sha256": "0a0a3fbabc5e585af79ff62a882c4132608d4070759d15ff50f21e7a5ec93cb1",
+  "units": "metres",
+  "axes": "Y-up, +Z forward",
+  "orientationDegrees": 0,
+  "triangles": 12387,
+  "dimensionsMetres": {
+    "length": 4.713,
+    "width": 1.827,
+    "height": 1.44,
+    "wheelbase": 2.851,
+    "frontOverhang": 0.803,
+    "rearOverhang": 1.059
+  },
+  "bounds": {
+    "min": [
+      -0.9639999866485596,
+      0.004999999888241291,
+      -2.4072649478912354
+    ],
+    "max": [
+      0.9639999866485596,
+      1.4479857683181763,
+      2.415492296218872
+    ]
+  },
+  "references": [
+    "BMW 3 Series Sedan (G20 LCI, 2022–2026) manufacturer specifications (4713 x 1827 x 1440 mm, wheelbase 2851 mm, overhangs 803 / 1059 mm)",
+    "Wikimedia Commons CC-BY-SA 4.0 G20 LCI reference photography"
+  ],
+  "feedback": "側面三廂比例與窗框（Hofmeister kink）修正、3D 雙腎水箱護罩放大 15%、預設車色曜石黑（#262c32），經業主確認通過審核。核准不代表自動整合至遊戲，需另行明確指示。"
+}

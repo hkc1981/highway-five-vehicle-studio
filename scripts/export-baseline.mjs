@@ -14,13 +14,13 @@ for(const [profile,list] of Object.entries(BRAND_CATALOG)){
   const c={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
   if(!c.length){[c.length,c.width,c.height]=dims[profile];c.truck=c.kind==='truck';}
   const id=brand.brand==='MERCEDES'?'c43':!brand.brand?profile:(brand.brand+'-'+brand.model).toLowerCase().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
-  for(const revision of id==='c43'?['r1','r2','r3','r4']:id==='daihatsu-delta'||id==='tank'?['baseline','r2','r3']:id==='tesla-model-3'||id==='truck'?['baseline','r2']:['baseline']){
+  for(const revision of id==='c43'?['r1','r2','r3','r4']:id==='bmw-3-series'?['baseline','r1']:id==='daihatsu-delta'||id==='tank'?['baseline','r2','r3']:id==='tesla-model-3'||id==='truck'?['baseline','r2']:['baseline']){
    c.reviewRevision=revision;
    const raw=c.kind==='tank'?getTankMesh(c,true):getVehicleMesh(c,true),mesh=c.kind==='tank'?{faces:[...raw.faces,...raw.turret]}:raw;
    const name=id+'-'+revision,bytes=meshToGLB(mesh,c.color||'#b6c1cb',vehicleMats,name);
    const file=name+'.glb',sha256=createHash('sha256').update(bytes).digest('hex'),triangles=mesh.faces.reduce((s,f)=>s+f.v.length-2,0);
    await writeFile(join(out,file),bytes);
-   records.push({modelId:id,revision,file,sha256,triangles,status:id==='c43'&&revision==='r1'?'rejected':'pending'});
+   records.push({modelId:id,revision,file,sha256,triangles,status:id==='c43'&&revision==='r1'?'rejected':id==='bmw-3-series'&&revision==='r1'?'approved':'pending'});
    console.log(file,triangles.toLocaleString(),'triangles');
   }
  }
