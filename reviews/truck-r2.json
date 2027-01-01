@@ -1,0 +1,26 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "truck",
+  "name": "大型貨車 · FUSO Super Great 26t (6x4)",
+  "revision": "r2",
+  "format": "GLB",
+  "file": "models/approved/truck/r2.glb",
+  "bytes": 996012,
+  "sha256": "9b906e128447737b6ab27632d53b6e07cb40b485e6b5ffebfb6b289843d46494",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 13472,
+  "dimensions": {
+    "length": 10.5,
+    "width": 2.45,
+    "height": 3.4
+  },
+  "decision": "approved",
+  "feedback": "Owner approved heavy truck R2 (FUSO Super Great 26t 6x4 rigid box truck with 1.40m front overhang, 1.36m tandem rear axle spacing, dual rear tires, Black Belt grille, wind deflector, chassis guards, and highway grime/weathering).",
+  "approvedAt": "2027-01-01T09:21:26.897Z",
+  "deploymentAuthorized": false
+}
