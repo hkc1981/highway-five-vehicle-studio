@@ -1,0 +1,27 @@
+{
+  "source": "Studio Candidate (Alpha 1.9.7+)",
+  "modelId": "kuo-kuang-coach",
+  "name": "國道客運 · 國光客運",
+  "coachVariant": "kuokuang",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/kuo-kuang-coach/baseline.glb",
+  "bytes": 800400,
+  "sha256": "c644db59bac8f9e5446a55e4157eaff35d5df86937e951f50db750e7540c6937",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 10862,
+  "dimensions": {
+    "length": 11.8,
+    "width": 2.47,
+    "height": 3.5
+  },
+  "decision": "approved",
+  "feedback": "Owner approved high-detail 3D coach geometry and livery after visual review.",
+  "approvedAt": "2027-01-01T04:44:54.406Z",
+  "deploymentAuthorized": false
+}

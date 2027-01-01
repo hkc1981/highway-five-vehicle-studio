@@ -1,0 +1,27 @@
+{
+  "source": "Studio Candidate (Alpha 1.9.7+)",
+  "modelId": "kamalan-bus",
+  "name": "國道客運 · 葛瑪蘭客運",
+  "coachVariant": "kamalan",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/kamalan-bus/baseline.glb",
+  "bytes": 772012,
+  "sha256": "7248c9042c75bc1d96a5c2a68412fbd3000d6bf4c50d85424d701f2ef193c36a",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 10450,
+  "dimensions": {
+    "length": 11.8,
+    "width": 2.47,
+    "height": 3.5
+  },
+  "decision": "approved",
+  "feedback": "Owner approved high-detail 3D coach geometry and livery after visual review.",
+  "approvedAt": "2027-01-01T04:44:54.406Z",
+  "deploymentAuthorized": false
+}

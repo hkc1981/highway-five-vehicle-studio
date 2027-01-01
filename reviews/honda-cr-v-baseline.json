@@ -1,0 +1,27 @@
+{
+  "source": "Alpha 1.9.7",
+  "modelId": "honda-cr-v",
+  "name": "HONDA CR-V",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/honda-cr-v/baseline.glb",
+  "bytes": 851700,
+  "sha256": "24e116c8a803db08886b2ecf66802d7499fb7ab7093d7adb20a2777527e9cb5f",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 11538,
+  "dimensions": {
+    "length": 4.69,
+    "width": 1.865,
+    "height": 1.68,
+    "wheelbase": 2.7
+  },
+  "decision": "approved",
+  "feedback": "Owner approved baseline geometry after visual review.",
+  "approvedAt": "2027-01-01T04:52:38.928Z",
+  "deploymentAuthorized": false
+}

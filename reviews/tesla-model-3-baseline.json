@@ -1,0 +1,27 @@
+{
+  "source": "Alpha 1.9.7",
+  "modelId": "tesla-model-3",
+  "name": "TESLA MODEL 3 (2024 Highland)",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/tesla-model-3/baseline.glb",
+  "bytes": 832160,
+  "sha256": "ebdc74f150b83c8d38d9fc5e634573f960d0581d5a2478c79d52bfd8ad0d3bb2",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 11302,
+  "dimensions": {
+    "length": 4.72,
+    "width": 1.85,
+    "height": 1.44,
+    "wheelbase": 2.875
+  },
+  "decision": "approved",
+  "feedback": "Owner approved baseline geometry after comparing baseline vs R2.",
+  "approvedAt": "2027-01-01T05:16:26.854Z",
+  "deploymentAuthorized": false
+}

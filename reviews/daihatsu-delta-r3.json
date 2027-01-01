@@ -1,0 +1,28 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "daihatsu-delta",
+  "name": "DAIHATSU DELTA（大發）",
+  "revision": "r3",
+  "format": "GLB",
+  "file": "models/approved/daihatsu-delta/r3.glb",
+  "bytes": 894556,
+  "sha256": "360c9cb6bad0f5c0a78395a94e40876697f99680c91a671c97b69027b8ddd4b1",
+  "defaultColor": "#54798e",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 12124,
+  "dimensions": {
+    "length": 4.68,
+    "width": 1.72,
+    "height": 1.985,
+    "wheelbase": 2.46
+  },
+  "decision": "approved",
+  "feedback": "Owner approved R3 (centered 13-stroke 農, mud/dust/rust weathering) with default color updated to blue (#54798e).",
+  "approvedAt": "2027-01-01T05:57:18.400Z",
+  "deploymentAuthorized": false
+}

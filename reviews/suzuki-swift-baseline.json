@@ -1,0 +1,27 @@
+{
+  "source": "Alpha 1.9.7",
+  "modelId": "suzuki-swift",
+  "name": "SUZUKI SWIFT",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/suzuki-swift/baseline.glb",
+  "bytes": 892060,
+  "sha256": "2009c3237ad850b5a653206ce4650587ac268c510e7cbf7c8eb5310838847d39",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 12116,
+  "dimensions": {
+    "length": 3.86,
+    "width": 1.735,
+    "height": 1.48,
+    "wheelbase": 2.45
+  },
+  "decision": "approved",
+  "feedback": "Owner approved baseline geometry after visual review.",
+  "approvedAt": "2027-01-01T04:51:05.336Z",
+  "deploymentAuthorized": false
+}

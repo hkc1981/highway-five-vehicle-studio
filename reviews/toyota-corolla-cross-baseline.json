@@ -1,0 +1,30 @@
+{
+  "source": "Alpha 1.9.7",
+  "modelId": "toyota-corolla-cross",
+  "name": "TOYOTA COROLLA CROSS (2025 小改款 HYBRID 旗艦)",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/toyota-corolla-cross/baseline.glb",
+  "bytes": 866228,
+  "sha256": "c8bcdc32a7a51f1773b5cf46fd91700551d23b4a3fb6956ffd01b5dd88913fb6",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 11766,
+  "dimensions": {
+    "length": 4.46,
+    "width": 1.825,
+    "height": 1.62,
+    "wheelbase": 2.64
+  },
+  "sharedBy": [
+    "taxi"
+  ],
+  "decision": "approved",
+  "feedback": "Owner approved baseline geometry (shared by taxi) after visual review.",
+  "approvedAt": "2027-01-01T04:18:30Z",
+  "deploymentAuthorized": false
+}

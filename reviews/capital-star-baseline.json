@@ -1,0 +1,27 @@
+{
+  "source": "Studio Candidate (Alpha 1.9.7+)",
+  "modelId": "capital-star",
+  "name": "國道客運 · 首都之星",
+  "coachVariant": "capital",
+  "revision": "baseline",
+  "format": "GLB",
+  "file": "models/approved/capital-star/baseline.glb",
+  "bytes": 772628,
+  "sha256": "40c29be676dcd9ba7b884341138a6a80b2ea8168dc55cf6a51cfb434bb86bb1f",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 10476,
+  "dimensions": {
+    "length": 11.8,
+    "width": 2.47,
+    "height": 3.5
+  },
+  "decision": "approved",
+  "feedback": "Owner approved high-detail 3D coach geometry and livery after visual review.",
+  "approvedAt": "2027-01-01T04:44:54.406Z",
+  "deploymentAuthorized": false
+}
