@@ -86,6 +86,7 @@ export function m1a2tReviewV2(v, detail = true, makeBuilder) {
  const b = makeBuilder();
  const t = makeBuilder();
  const hi = !!detail;
+ const r3 = v.reviewRevision === 'r3';
 
  // Real M1A2T dimensions: hull 7.93 m (-3.965..+3.965), width 3.66 m (-1.83..+1.83), roof 2.44 m.
  const L = 3.965;
@@ -236,18 +237,19 @@ export function m1a2tReviewV2(v, detail = true, makeBuilder) {
   const wSeg = hi ? 16 : 8;
 
   // 7 road wheels with rubber tires, recessed rims, and central hubs
-  for (const wz of roadZ) {
-   cylX(b, lo + 0.03, hiX - 0.03, wheelY, wz, wheelR, 'rubber', wSeg, 'tracks');
-   cylX(b, xOut - s * 0.06, xOut + s * 0.01, wheelY, wz, wheelR * 0.76, 'hub', wSeg, 'tracks');
-   cylX(b, xOut + s * 0.01, xOut + s * 0.025, wheelY, wz, wheelR * 0.50, 'hubDark', 12, 'tracks');
-   cylX(b, xOut + s * 0.025, xOut + s * 0.05, wheelY, wz, wheelR * 0.22, 'hub', 10, 'tracks');
+  for (const [wi, wz] of roadZ.entries()) {
+   const muddy = r3 && (wi % 2 === 0 || wi === 1 || wi === 5);
+   cylX(b, lo + 0.03, hiX - 0.03, wheelY, wz, wheelR, muddy ? 'tankMudDark' : 'rubber', wSeg, 'tracks');
+   cylX(b, xOut - s * 0.06, xOut + s * 0.01, wheelY, wz, wheelR * 0.76, r3 ? (wi % 2 ? 'tankMud' : 'tankMudDark') : 'hub', wSeg, 'tracks');
+   cylX(b, xOut + s * 0.01, xOut + s * 0.025, wheelY, wz, wheelR * 0.50, r3 ? 'tankMudDark' : 'hubDark', 12, 'tracks');
+   cylX(b, xOut + s * 0.025, xOut + s * 0.05, wheelY, wz, wheelR * 0.22, r3 ? 'tankRust' : 'hub', 10, 'tracks');
   }
   // Raised front idler wheel
-  cylX(b, lo + 0.05, hiX - 0.05, idlerY, idlerZ, idlerR, 'armorDark', wSeg, 'tracks');
-  cylX(b, xOut - s * 0.05, xOut + s * 0.02, idlerY, idlerZ, idlerR * 0.65, 'hub', 12, 'tracks');
+  cylX(b, lo + 0.05, hiX - 0.05, idlerY, idlerZ, idlerR, r3 ? 'tankMudDark' : 'armorDark', wSeg, 'tracks');
+  cylX(b, xOut - s * 0.05, xOut + s * 0.02, idlerY, idlerZ, idlerR * 0.65, r3 ? 'tankMud' : 'hub', 12, 'tracks');
   // Raised rear toothed drive sprocket
-  cylX(b, lo + 0.04, hiX - 0.04, sprockY, sprockZ, sprockR, 'armorDark', wSeg, 'tracks');
-  cylX(b, xOut - s * 0.04, xOut + s * 0.04, sprockY, sprockZ, sprockR * 0.58, 'hub', 12, 'tracks');
+  cylX(b, lo + 0.04, hiX - 0.04, sprockY, sprockZ, sprockR, r3 ? 'tankMudDark' : 'armorDark', wSeg, 'tracks');
+  cylX(b, xOut - s * 0.04, xOut + s * 0.04, sprockY, sprockZ, sprockR * 0.58, r3 ? 'tankRust' : 'hub', 12, 'tracks');
   cylX(b, xOut + s * 0.04, xOut + s * 0.07, sprockY, sprockZ, sprockR * 0.28, 'hubDark', 10, 'tracks');
 
   // Continuous T158 track loop wrapping idler -> 7 road wheels -> sprocket -> return run
@@ -272,7 +274,8 @@ export function m1a2tReviewV2(v, detail = true, makeBuilder) {
   }
   for (let j = 0; j < trackPts.length; j++) {
    const [y0, z0] = trackPts[j], [y1, z1] = trackPts[(j + 1) % trackPts.length];
-   addDir(b, [[lo, y0, z0], [hiX, y0, z0], [hiX, y1, z1], [lo, y1, z1]], j % 2 ? 'track' : 'trackLink', null, 'tracks');
+   const tmat = r3 ? (j % 3 === 0 ? 'tankMud' : j % 2 ? 'tankMudDark' : 'track') : (j % 2 ? 'track' : 'trackLink');
+   addDir(b, [[lo, y0, z0], [hiX, y0, z0], [hiX, y1, z1], [lo, y1, z1]], tmat, null, 'tracks');
    // Rubber Bigfoot track pad ridge
    const dz = z1 - z0, dy = y1 - y0, ll = Math.hypot(dz, dy) || 1;
    const ny = dz / ll, nz = -dy / ll; // outward normal in YZ
@@ -282,11 +285,11 @@ export function m1a2tReviewV2(v, detail = true, makeBuilder) {
     [hiX - 0.04, y0 + ny * h, z0 + nz * h],
     [hiX - 0.04, y0 + dy * 0.55 + ny * h, z0 + dz * 0.55 + nz * h],
     [lo + 0.04, y0 + dy * 0.55 + ny * h, z0 + dz * 0.55 + nz * h]
-   ], 'trackRidge', null, 'tracks');
+   ], r3 && j % 4 === 0 ? 'tankMud' : 'trackRidge', null, 'tracks');
   }
 
   // =========================================================================
-  // 3. 7-PANEL BALLISTIC SIDE SKIRTS (with heavy front panels & rear cutout)
+  // 3. 7-PANEL BALLISTIC SIDE SKIRTS (with heavy front panels, rear cutout & r3 battle damage)
   // =========================================================================
   const skirtStarts = [3.62, 2.58, 1.56, 0.54, -0.48, -1.50, -2.52, -3.52];
   for (let p = 0; p < 7; p++) {
@@ -295,12 +298,32 @@ export function m1a2tReviewV2(v, detail = true, makeBuilder) {
    const xS0 = s > 0 ? B - thick : -B;
    const xS1 = s > 0 ? B : -B + thick;
    const yBot = p === 6 ? 0.88 : p === 0 ? 0.68 : 0.58; // rear panel #7 raised cutout for drive sprocket
-   boxP(b, xS0, xS1, yBot, 1.28, zR, zF, 'paint', 'armorEdge', 'skirts');
+   // R3 Battle Damage: Left side (+1) panel #2 blown off completely (exposes muddy suspension & bent hinges!)
+   if (r3 && s > 0 && p === 1) {
+    for (const pz of [mix(zR, zF, 0.22), mix(zR, zF, 0.78)]) {
+     boxP(b, B - 0.04, B + 0.03, 1.18, 1.29, pz - 0.06, pz + 0.06, 'tankRust', 'tankExposedSteel', 'damage');
+    }
+    boxP(b, B - 0.06, B - 0.01, 1.16, 1.28, zR + 0.08, zF - 0.14, 'tankSoot', 'tankScorch', 'damage');
+    continue;
+   }
+   // R3 Battle Damage: Right side (-1) panel #3 has jagged RPG/shell blast cutout + scorched steel rim
+   if (r3 && s < 0 && p === 2) {
+    boxP(b, xS0, xS1, 0.94, 1.28, zR, zF, 'paint', 'armorEdge', 'skirts');
+    boxP(b, xS0, xS1, yBot, 0.94, zR, mix(zR, zF, 0.34), 'paint', 'armorEdge', 'skirts');
+    boxP(b, xS0, xS1, yBot + 0.06, 0.94, mix(zR, zF, 0.74), zF, 'paint', 'armorEdge', 'skirts');
+    // Jagged exposed steel + soot rim around the blown-out blast notch
+    boxP(b, -B - 0.015, -B + 0.04, 0.89, 0.98, mix(zR, zF, 0.30), mix(zR, zF, 0.78), 'tankExposedSteel', 'tankSoot', 'damage');
+    boxP(b, -B - 0.018, -B + 0.02, 0.96, 1.14, mix(zR, zF, 0.36), mix(zR, zF, 0.70), 'tankSoot', 'tankScorch', 'damage');
+    continue;
+   }
+   // R3 Battle Damage: Right panel #5 buckled slightly inward
+   const buckle = r3 && s < 0 && p === 4 ? 0.032 : 0;
+   boxP(b, xS0 + (s < 0 ? buckle : 0), xS1 - (s > 0 ? buckle : 0), yBot, 1.28, zR, zF, 'paint', 'armorEdge', 'skirts');
    // Recessed latch pins along upper skirt hinge
    const pinX0 = s > 0 ? B - 0.01 : -B - 0.018;
    const pinX1 = s > 0 ? B + 0.018 : -B + 0.01;
    for (const pz of [mix(zR, zF, 0.25), mix(zR, zF, 0.75)]) {
-    boxP(b, pinX0, pinX1, 1.15, 1.20, pz - 0.03, pz + 0.03, 'armorDark', 'armorDark', 'skirts');
+    boxP(b, pinX0, pinX1, 1.15, 1.20, pz - 0.03, pz + 0.03, r3 && p % 2 ? 'tankRust' : 'armorDark', 'armorDark', 'skirts');
    }
   }
  }
@@ -455,14 +478,120 @@ export function m1a2tReviewV2(v, detail = true, makeBuilder) {
  cylZ(t, tc + 3.36, tc + 3.88, 0, gy + 0.014, 0.146, 0.146, 'barrelBand', bSeg, null, 'gun');
  cylZ(t, tc + 3.88, tc + 4.00, 0, gy + 0.012, 0.146, 0.090, 'barrelBand', bSeg, null, 'gun');
  // Forward thermal shroud (tapering cleanly to muzzle at z = +5.80 -> total length 9.765 m!)
- cylZ(t, tc + 4.00, tc + 5.54, 0, gy, 0.088, 0.078, 'barrel', bSeg, null, 'gun');
+ if (r3) {
+  cylZ(t, tc + 4.00, tc + 5.05, 0, gy, 0.088, 0.081, 'barrel', bSeg, null, 'gun');
+  // Cordite carbon fouling darkening the last 0.65m of barrel from live fire
+  cylZ(t, tc + 5.05, tc + 5.34, 0, gy, 0.081, 0.079, 'tankScorch', bSeg, null, 'gun');
+  cylZ(t, tc + 5.34, tc + 5.54, 0, gy, 0.079, 0.078, 'tankSoot', bSeg, null, 'gun');
+  // Steel scrape along bore evacuator
+  boxP(t, -0.148, -0.134, gy + 0.02, gy + 0.07, tc + 3.44, tc + 3.80, 'tankExposedSteel', 'tankRust', 'damage');
+ } else {
+  cylZ(t, tc + 4.00, tc + 5.54, 0, gy, 0.088, 0.078, 'barrel', bSeg, null, 'gun');
+ }
  // Clamping bands along thermal shroud
  for (const bz of [tc + 2.86, tc + 4.42, tc + 4.98]) {
   cylZ(t, bz - 0.03, bz + 0.03, 0, gy, 0.094, 0.094, 'armorDark', 14, null, 'gun');
  }
  // Muzzle collar + dark smoothbore opening + Muzzle Reference Sensor (MRS) post
- cylZ(t, tc + 5.54, tc + 5.68, 0, gy, 0.084, 0.084, 'barrelBand', bSeg, 'muzzle', 'gun');
- cylY(t, 0, tc + 5.63, gy + 0.08, gy + 0.19, 0.016, 0.012, 'armorDark', 8, 'armorEdge', 'gun');
+ cylZ(t, tc + 5.54, tc + 5.68, 0, gy, 0.084, 0.084, r3 ? 'tankSoot' : 'barrelBand', bSeg, 'muzzle', 'gun');
+ cylY(t, 0, tc + 5.63, gy + 0.08, gy + 0.19, 0.016, 0.012, r3 ? 'tankSoot' : 'armorDark', 8, 'armorEdge', 'gun');
+
+ // =========================================================================
+ // 7. R3 COMBAT BATTLE DAMAGE & HEAVY MUD / SOOT / RUST WEATHERING
+ // =========================================================================
+ if (r3) {
+  // Helper: irregular organic 3D surface decal/scorch/mud patch lying on a plane defined by origin, axes U/V, and normal N
+  const decal = (owner, o, u, w, n, rx, ry, seed, mat, lift, part = 'damage', pts = hi ? 12 : 7) => {
+   const poly = [];
+   for (let i = 0; i < pts; i++) {
+    const a = i * 2 * PI / pts;
+    const rad = 0.72 + 0.24 * Math.sin(a * 3 + seed) + 0.14 * Math.cos(a * 5 - seed * 1.6);
+    const cu = Math.cos(a) * rx * rad, cv = Math.sin(a) * ry * rad;
+    poly.push([
+     o[0] + u[0] * cu + w[0] * cv + n[0] * lift,
+     o[1] + u[1] * cu + w[1] * cv + n[1] * lift,
+     o[2] + u[2] * cu + w[2] * cv + n[2] * lift
+    ]);
+   }
+   addDir(owner, poly, mat, n, part);
+  };
+  const quadNorm = (p0, p1, p2, p3) => {
+   const c = [0, 1, 2].map(k => (p0[k] + p1[k] + p2[k] + p3[k]) / 4);
+   const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], ul = Math.hypot(...u) || 1;
+   const uN = u.map(k => k / ul);
+   const vRaw = [p3[0] - p0[0], p3[1] - p0[1], p3[2] - p0[2]];
+   const nRaw = normal([p0, p1, p2]), nl = Math.hypot(...nRaw) || 1;
+   const nN = nRaw.map(k => k / nl);
+   const wN = [nN[1] * uN[2] - nN[2] * uN[1], nN[2] * uN[0] - nN[0] * uN[2], nN[0] * uN[1] - nN[1] * uN[0]];
+   return { c, uN, wN, nN };
+  };
+
+  // A) LEFT FRONT TURRET CHEEK (+X): Glancing APFSDS/HEAT ricochet crater + soot blast halo + bright exposed steel gouge!
+  const lCheek = quadNorm(ringMid[8], ringMid[9], ringTop[9], ringTop[8]);
+  // Ensure normal points outward (+X, +Y, +Z)
+  if (lCheek.nN[2] < 0) lCheek.nN = lCheek.nN.map(k => -k);
+  const hitL = [lCheek.c[0] + 0.06, lCheek.c[1] + 0.04, lCheek.c[2] - 0.02];
+  decal(t, hitL, lCheek.uN, lCheek.wN, lCheek.nN, 0.34, 0.24, 1.3, 'tankScorch', 0.008, 'damage');
+  decal(t, hitL, lCheek.uN, lCheek.wN, lCheek.nN, 0.24, 0.16, 2.7, 'tankSoot', 0.013, 'damage');
+  decal(t, hitL, lCheek.uN, lCheek.wN, lCheek.nN, 0.15, 0.065, 4.1, 'tankExposedSteel', 0.018, 'damage');
+  // Secondary shrapnel pockmarks on left cheek
+  const hitL2 = [lCheek.c[0] - 0.24, lCheek.c[1] - 0.12, lCheek.c[2] + 0.18];
+  decal(t, hitL2, lCheek.uN, lCheek.wN, lCheek.nN, 0.10, 0.08, 5.2, 'tankSoot', 0.011, 'damage');
+  decal(t, hitL2, lCheek.uN, lCheek.wN, lCheek.nN, 0.045, 0.038, 6.1, 'tankExposedSteel', 0.016, 'damage');
+
+  // B) RIGHT FRONT TURRET CHEEK (-X): Diagonal steel scrape + shrapnel hits
+  const rCheek = quadNorm(ringMid[0], ringMid[1], ringTop[1], ringTop[0]);
+  if (rCheek.nN[2] < 0) rCheek.nN = rCheek.nN.map(k => -k);
+  const hitR = [rCheek.c[0] - 0.08, rCheek.c[1] - 0.05, rCheek.c[2] + 0.04];
+  decal(t, hitR, rCheek.uN, rCheek.wN, rCheek.nN, 0.26, 0.12, 3.3, 'tankScorch', 0.008, 'damage');
+  decal(t, hitR, rCheek.uN, rCheek.wN, rCheek.nN, 0.19, 0.042, 4.9, 'tankExposedSteel', 0.014, 'damage');
+  // Smoke-launcher blast soot streak sweeping backward along left turret flank
+  const lSide = quadNorm(ringMid[6], ringMid[7], ringTop[7], ringTop[6]);
+  if (lSide.nN[0] < 0) lSide.nN = lSide.nN.map(k => -k);
+  decal(t, [lSide.c[0], 2.04, tc + 0.28], lSide.uN, lSide.wN, lSide.nN, 0.42, 0.20, 7.1, 'tankSoot', 0.010, 'damage');
+  decal(t, [lSide.c[0], 1.92, tc - 0.42], lSide.uN, lSide.wN, lSide.nN, 0.28, 0.16, 8.4, 'tankMud', 0.009, 'weathering');
+  // Right turret side: shrapnel scars & mud
+  const rSide = quadNorm(ringMid[2], ringMid[3], ringTop[3], ringTop[2]);
+  if (rSide.nN[0] > 0) rSide.nN = rSide.nN.map(k => -k);
+  decal(t, [rSide.c[0], 2.05, tc - 0.22], rSide.uN, rSide.wN, rSide.nN, 0.24, 0.15, 9.2, 'tankSoot', 0.010, 'damage');
+  decal(t, [rSide.c[0], 2.05, tc - 0.22], rSide.uN, rSide.wN, rSide.nN, 0.11, 0.05, 9.8, 'tankExposedSteel', 0.015, 'damage');
+  decal(t, [rSide.c[0], 1.88, tc - 0.72], rSide.uN, rSide.wN, rSide.nN, 0.30, 0.14, 10.5, 'tankMud', 0.009, 'weathering');
+  // Turret roof dust, mud footprints, & rust streaks around blow-off panels
+  decal(t, [0.35, yRoof, tc - 0.65], [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.55, 0.42, 11.2, 'tankMud', 0.008, 'weathering');
+  decal(t, [-0.45, yRoof, tc - 1.55], [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.48, 0.38, 12.1, 'tankScorch', 0.055, 'weathering');
+  decal(t, [0.55, yRoof, tc - 1.75], [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.38, 0.30, 13.4, 'tankRust', 0.056, 'weathering');
+
+  // C) HULL UPPER GLACIS & FRONT BEAK: Ramming scrapes, shrapnel crater, & heavy mud splatters
+  const gN = [0, 0.98, 0.19], gU = [1, 0, 0], gW = [0, -0.19, 0.98];
+  decal(b, [-0.45, 1.06, 3.22], gU, gW, gN, 0.32, 0.22, 1.8, 'tankMud', 0.014, 'weathering');
+  decal(b, [0.52, 1.03, 3.38], gU, gW, gN, 0.36, 0.24, 2.9, 'tankMudDark', 0.015, 'weathering');
+  decal(b, [0.10, 0.96, 3.68], gU, gW, gN, 0.44, 0.16, 3.7, 'tankMud', 0.016, 'weathering');
+  // Steel scraping gouges across front beak & glacis
+  decal(b, [-0.62, 0.99, 3.56], gU, gW, gN, 0.24, 0.045, 4.5, 'tankExposedSteel', 0.018, 'damage');
+  decal(b, [0.34, 1.13, 2.86], gU, gW, gN, 0.20, 0.15, 5.6, 'tankSoot', 0.016, 'damage');
+  decal(b, [0.34, 1.13, 2.86], gU, gW, gN, 0.09, 0.06, 6.2, 'tankExposedSteel', 0.021, 'damage');
+  // Heavy mud on front fenders & rear fenders
+  for (const s of [-1, 1]) {
+   decal(b, [s * 1.48, 1.32, 2.85], [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.28, 0.45, 2.1 + s, 'tankMud', 0.008, 'weathering');
+   decal(b, [s * 1.48, 1.32, -2.95], [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.28, 0.52, 4.3 + s, 'tankMudDark', 0.008, 'weathering');
+   // Mud & grime splashing along lower ballistic side skirts
+   for (const [mz, my, rx, ry, m] of [
+    [3.05, 0.78, 0.42, 0.15, 'tankMud'], [0.95, 0.68, 0.48, 0.16, 'tankMudDark'],
+    [-0.95, 0.69, 0.52, 0.17, 'tankMud'], [-2.05, 0.74, 0.46, 0.18, 'tankMudDark'],
+    [-2.95, 0.96, 0.40, 0.14, 'tankMud'], [0.05, 0.72, 0.35, 0.14, 'tankRust']
+   ]) {
+    // Skip missing left panel #2 and blasted right panel #3 holes
+    if (s > 0 && mz > 1.5 && mz < 2.6) continue;
+    if (s < 0 && mz > 0.5 && mz < 1.6) continue;
+    decal(b, [s * (B + 0.006), my, mz], [0, 0, 1], [0, 1, 0], [s, 0, 0], rx, ry, mz * 2.1 + s, m, 0.008, 'weathering');
+   }
+  }
+  // D) REAR AGT1500 TURBINE EXHAUST HEAVY BLACK SOOT & ENGINE DECK GRIME
+  decal(b, [0, 1.08, -4.03], [1, 0, 0], [0, 1, 0], [0, 0, -1], 0.78, 0.30, 7.7, 'tankSoot', 0.012, 'weathering');
+  decal(b, [-0.88, 1.04, -4.03], [1, 0, 0], [0, 1, 0], [0, 0, -1], 0.32, 0.24, 8.8, 'tankScorch', 0.010, 'weathering');
+  decal(b, [0.88, 1.04, -4.03], [1, 0, 0], [0, 1, 0], [0, 0, -1], 0.32, 0.24, 9.9, 'tankScorch', 0.010, 'weathering');
+  decal(b, [0, 1.43, -2.78], [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.85, 0.65, 10.1, 'tankSoot', 0.014, 'weathering');
+ }
 
  return {
   faces: applyNatoCamo(b.faces, detail),

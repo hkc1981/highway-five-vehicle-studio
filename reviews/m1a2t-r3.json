@@ -1,0 +1,27 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "tank",
+  "name": "M1A2T Abrams (ROC Army)",
+  "revision": "r3",
+  "format": "GLB",
+  "file": "models/approved/m1a2t/r3.glb",
+  "bytes": 853216,
+  "sha256": "7a727af42dbcfb5eaadf7ab30352948565c233025cffaecd1a4bbae8d81086ae",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 11622,
+  "dimensions": {
+    "length": 9.77,
+    "hullLength": 7.93,
+    "width": 3.66,
+    "height": 2.44
+  },
+  "decision": "approved",
+  "feedback": "Owner approved M1A2T R3 (real-world proportions, asymmetric turret with LP-CROWS/CITV/GPS, 120mm L/44 gun, NATO 3-tone camo, combat battle damage & mud/soot weathering).",
+  "approvedAt": "2027-01-01T09:14:31.070Z",
+  "deploymentAuthorized": false
+}
