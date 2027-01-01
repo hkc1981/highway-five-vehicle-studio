@@ -20,7 +20,6 @@ export const BRAND_CATALOG={
  delivery:[B('','輕型廂式貨車',0,[0,1,4,16])],
  truck:[B('','大型貨車',1,[0,1,4,16])],
  coach:[
-  B('','國道客運',5,[0,1,5,12]),
   {...B('KAMALAN','BUS',5,[12]),label:'國道客運 · 葛瑪蘭客運',coachVariant:'kamalan'},
   {...B('CAPITAL','STAR',4,[4]),label:'國道客運 · 首都之星',coachVariant:'capital'},
   {...B('KUO-KUANG','COACH',0,[16]),label:'國道客運 · 國光客運',coachVariant:'kuokuang'}
