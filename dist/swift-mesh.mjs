@@ -9,6 +9,7 @@ function sample(rows,t){
  return clamp((2*u**3-3*u*u+1)*v+(u**3-2*u*u+u)*h*m(dp,d)+(-2*u**3+3*u*u)*b[k]+(u**3-u*u)*h*m(d,dq),Math.min(v,b[k]),Math.max(v,b[k]));});
 }
 export function swiftMesh(v,d,detail,b){
+ const twoTone=!!(v.roofBlack||d.roofBlack),roofMat=twoTone?'swiftBlackRoof':'paint';
  const high=!!detail,ultra=detail==='ultra',R=d.tire,cy=R+.003,frontAxle=d.length/2-d.frontOverhang,rearAxle=frontAxle-d.wheelbase,axles=[rearAxle,frontAxle],B=d.width/2;
  const bodyN=ultra?94:high?25:8,bodyV=ultra?46:high?8:3,endU=ultra?60:high?18:7,endV=ultra?44:high?12:5,cabH=ultra?59:high?15:5,cabN=ultra?65:high?17:6,cabF=ultra?50:high?13:5,cabCorner=ultra?18:high?5:2;
  let part='',fascia=null;
@@ -101,7 +102,7 @@ export function swiftMesh(v,d,detail,b){
  const cw=(s,t,y,o=0)=>{const [w,f,r,c]=cs(y);return [s*(w+.005*Math.sin(PI*t)+o),y,mix(r+c,f-c,t)];};
  const cc=(s,front,u,y,o=0)=>{const [w,f,r,c]=cs(y),a=u*PI/2;return [s*(w-c+(c+o)*Math.cos(a)),y,front?f-c+(c+o)*Math.sin(a):r+c-(c+o)*Math.sin(a)];};
  group('roof-and-pillars',()=>{
-  const bands=[[.92,.953,'paint',Math.max(1,Math.round(cabH*.08))],[.953,1.419,'pillar',Math.max(3,Math.round(cabH*.80))],[1.419,1.48,'paint',Math.max(2,Math.round(cabH*.22))]];
+  const bands=[[.92,.953,'paint',Math.max(1,Math.round(cabH*.08))],[.953,1.419,'pillar',Math.max(3,Math.round(cabH*.80))],[1.419,1.48,roofMat,Math.max(2,Math.round(cabH*.22))]];
   for(const [y0,y1,mat,n] of bands){
    for(const front of [false,true])grid((u,t)=>cf(front,mix(-1,1,u),mix(y0,y1,t)),cabF,n,mat,[0,0,front?1:-1]);
    for(const s of [-1,1]){
@@ -109,7 +110,7 @@ export function swiftMesh(v,d,detail,b){
     for(const front of [false,true])grid((u,t)=>cc(s,front,u,mix(y0,y1,t)),cabCorner,n,mat,[s,0,front?1:-1]);
    }
   }
-  const [w,f,r,c]=cs(1.48),center=[0,1.48,(f+r)/2],cap=(fn,n)=>{for(let i=0;i<n;i++)add([center,fn(i/n),fn((i+1)/n)],'paint',[0,1,0]);};
+  const [w,f,r,c]=cs(1.48),center=[0,1.48,(f+r)/2],cap=(fn,n)=>{for(let i=0;i<n;i++)add([center,fn(i/n),fn((i+1)/n)],roofMat,[0,1,0]);};
   for(const front of [false,true])cap(u=>cf(front,mix(-1,1,u),1.48),cabF);
   for(const s of [-1,1]){cap(u=>cw(s,u,1.48),cabN);for(const front of [false,true])cap(u=>cc(s,front,u,1.48),cabCorner);}
  });
@@ -134,7 +135,7 @@ export function swiftMesh(v,d,detail,b){
   const m=(u,y,o)=>cf(false,u,y,o);
   pane(m,.997,1.387,-.955,.955,-.948,.948,'glassSwift',.033,high?10:4,high?7:3,[0,0,-1]);
   strip(m,[[-.50,1.028],[.34,1.028]],.010,'black',.048,[0,0,-1]);
-  grid((u,t)=>{const q=cf(false,mix(-.95,.95,u),1.425-t*.023,.002+t*.061);q[1]+=t*.013;return q;},high?12:5,high?4:2,'paint',[0,1,-1]);
+  grid((u,t)=>{const q=cf(false,mix(-.95,.95,u),1.425-t*.023,.002+t*.061);q[1]+=t*.013;return q;},high?12:5,high?4:2,roofMat,[0,1,-1]);
   strip(m,[[-.36,1.406],[.36,1.406]],.010,'ledRed',.071,[0,0,-1]);
  });
  group('four-doors-and-detail',()=>{
@@ -152,7 +153,7 @@ export function swiftMesh(v,d,detail,b){
    const base=cw(s,.89,1.005),x=base[0]+s*.105,y=1.047,z=base[2]-.014;
    b.box(Math.min(base[0],x),Math.max(base[0],x),.993,1.023,z-.028,z+.042,'bumper');
    const n=high?16:8,ring=(zz,scale)=>Array.from({length:n},(_,i)=>{const a=i*2*PI/n,sq=n=>Math.sign(n)*Math.pow(Math.abs(n),.72);return [x+.112*scale*sq(Math.cos(a)),y+.061*scale*sq(Math.sin(a)),zz];});
-   b.ringMesh([ring(z-.084,.74),ring(z-.055,1),ring(z+.028,.95),ring(z+.106,.42)],()=> 'paint','mirror','paint');add(ring(z-.088,.69),'mirror',[0,0,-1]);
+   b.ringMesh([ring(z-.084,.74),ring(z-.055,1),ring(z+.028,.95),ring(z+.106,.42)],()=> roofMat,'mirror',roofMat);add(ring(z-.088,.69),'mirror',[0,0,-1]);
   }
  });
  group('swift-alloy-wheels',()=>{

@@ -1,0 +1,60 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "suzuki-swift-2-tone",
+  "name": "SUZUKI SWIFT · 熾熱紅／黑頂",
+  "brand": "SUZUKI",
+  "model": "SWIFT 2-TONE",
+  "generation": "4th Generation 2024 Taiwan Swift Hybrid Two-Tone (Burning Red Pearl Metallic / Super Black Pearl Roof)",
+  "revision": "r1",
+  "format": "GLB",
+  "file": "models/approved/suzuki-swift-2-tone/r1.glb",
+  "bytes": 892724,
+  "sha256": "ce689c660cd3e5511754ea8af892c840eb1a2a6f6fb090e406eb6ecaa0c6cf3c",
+  "defaultColor": {
+    "name": "熾熱紅",
+    "hex": "#c2262c",
+    "catalogIndex": 20
+  },
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 12116,
+  "dimensions": {
+    "length": 3.86,
+    "width": 1.735,
+    "height": 1.48,
+    "wheelbase": 2.45,
+    "frontOverhang": 0.78,
+    "rearOverhang": 0.63
+  },
+  "bounds": {
+    "min": [
+      -0.9907077550888062,
+      0.003000000026077032,
+      -1.9949039220809937
+    ],
+    "max": [
+      0.9907077550888062,
+      1.4800000190734863,
+      1.9948053359985352
+    ]
+  },
+  "references": [
+    "2024 Taiwan Suzuki Swift Hybrid official dimensions (3860 x 1735 x 1480 mm, wheelbase 2450 mm, front overhang 780 mm, rear overhang 630 mm, 185/55R16 class)",
+    "Suzuki Burning Red Pearl Metallic / Super Black Pearl two-tone roof paint scheme",
+    "Wikimedia Commons CC BY-SA 4.0: File:Suzuki Swift (2024) hybrid DSC 6076.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:Suzuki Swift (2024) hybrid DSC 7921.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:Suzuki Swift (2024) hybrid DSC 7922.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:Suzuki Swift (2024) hybrid DSC 7923.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:Suzuki Swift (2024) hybrid IMG 1873.jpg"
+  ],
+  "status": "approved",
+  "decision": "approved",
+  "approvedBy": "owner",
+  "approvedAt": "2027-01-02T14:07:22.244Z",
+  "deploymentAuthorized": false,
+  "feedback": "Owner approved SUZUKI SWIFT 2-Tone (Burning Red #c2262c body with glossy Super Black Pearl roof, rear spoiler, and wing mirror caps) R1. Preserves single-tone suzuki-swift baseline.glb and r2-red.glb unchanged; game integration requires separate explicit instruction."
+}

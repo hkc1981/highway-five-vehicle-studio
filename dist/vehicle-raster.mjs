@@ -26,7 +26,7 @@ function colour(mat,n,V,paint,materials,v,indoor,power){
   const light=(glassBase+(env*(mirror?.80:.27+fres*.64)+strip*30))*(indoor?.79:1);
   return [light*.82,light*.98,light*1.10].map(x=>clamp(x*power,0,255));
  }
- if(mat==='nhpbRed'||mat==='nhpbWhite'||mat==='engOrange'||mat==='engWhite'){
+ if(mat==='nhpbRed'||mat==='nhpbWhite'||mat==='engOrange'||mat==='engWhite'||mat==='swiftBlackRoof'){
   const rgb=materials[mat]||paint;
   const diffuse=(.43+.30*up+.23*key+.08*fill)*(1-(v.damage||0)*.002);
   const shine=env*(fres+.035)+strip*39;

@@ -1,6 +1,6 @@
 // Common smooth shading data for the GPU, Canvas fallback and static showroom.
 // Keep true sharp folds and material boundaries; share normals only at welded vertices.
-const group=m=>m.startsWith('paint')?'paint':m.startsWith('glass')?'glass':m==='rubber'||m==='tread'?'wheel':null;
+const group=m=>m.startsWith('paint')?'paint':m==='swiftBlackRoof'?'roof':m.startsWith('glass')?'glass':m==='rubber'||m==='tread'?'wheel':null;
 const unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
 export function assignSurfaceNormals(faces){
  const table=new Map(),key=(p,g)=>g+':'+p.map(x=>Math.round(x*10000)).join(',');
