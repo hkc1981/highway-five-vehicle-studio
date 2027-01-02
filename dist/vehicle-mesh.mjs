@@ -15,6 +15,7 @@ import {c43ReviewV4} from './c43-review-v4.mjs';
 import {truckReviewV2} from './truck-review-v2.mjs';
 import {bmw3ReviewR1} from './bmw3-review-r1.mjs';
 import {deliveryReviewV2} from './delivery-review-v2.mjs';
+import {townAceVanReviewR1} from './town-ace-van-review-r1.mjs';
 import {corollaCrossMesh} from './corolla-cross-mesh.mjs';
 import {coachMesh} from './coach-mesh.mjs';
 import {m1a2tReviewV2} from './m1a2t-review-v2.mjs';
@@ -435,6 +436,7 @@ export function getVehicleMesh(v,detail){
  if(v.brand==='BMW'&&v.reviewRevision==='r1'){const key='bmw3-review-r1:'+detail;if(!cache.has(key)){const m=bmw3ReviewR1(v,designFor(v),detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
  if(v.reviewRevision==='r2'&&(v.profile==='truck'||v.model==='大型貨車')){const key='truck-review-r2:'+detail;if(!cache.has(key)){const m=truckReviewV2(v,detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
  if((v.reviewRevision==='r2'||v.reviewRevision==='r3')&&(v.profile==='delivery'||v.model==='輕型廂式貨車')){const key='delivery-review-'+v.reviewRevision+':'+detail;if(!cache.has(key)){const m=deliveryReviewV2(v,detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
+ if(v.brand==='TOYOTA'&&v.model==='TOWN ACE VAN'&&v.reviewRevision==='r1'){const key='town-ace-van-review-r1:'+detail;if(!cache.has(key)){const m=townAceVanReviewR1(v,designFor(v),detail,builder());assignSurfaceNormals(m.faces);m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);cache.set(key,m);}return cache.get(key);}
  const key=vehicleMeshKey(v,detail);
  if(detail==='ultra'&&ultraCache?.key===key)return ultraCache.mesh;
  const ultra=detail==='ultra'&&!!designFor(v)&&v.kind==='car';

@@ -1,0 +1,63 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "toyota-town-ace-van",
+  "name": "TOYOTA TOWN ACE VAN",
+  "brand": "TOYOTA",
+  "model": "TOWN ACE VAN",
+  "generation": "S403M (Taiwan 5-Seat AT TSS)",
+  "revision": "r1",
+  "format": "GLB",
+  "file": "models/approved/toyota-town-ace-van/r1.glb",
+  "bytes": 2313204,
+  "sha256": "dfb20bcea225c5793215d814aa6827a1449e8a8353eeb5751376aa4f856cc14f",
+  "defaultColor": {
+    "name": "雪貂白",
+    "hex": "#f5f4ee",
+    "catalogIndex": 16
+  },
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 19052,
+  "dimensions": {
+    "length": 4.045,
+    "width": 1.665,
+    "height": 1.93,
+    "wheelbase": 2.65,
+    "frontOverhang": 0.735,
+    "rearOverhang": 0.66
+  },
+  "bounds": {
+    "min": [
+      -1.0169999599456787,
+      0.004085000138729811,
+      -2.049870014190674
+    ],
+    "max": [
+      1.0169999599456787,
+      2.068434953689575,
+      2.077313184738159
+    ]
+  },
+  "weathering": {
+    "dirt": 0.18,
+    "features": [
+      "light lower-body and wheel-arch road grime",
+      "subtle front/rear bumper wake dust",
+      "lightly dusted tires and 14-inch bi-color alloy rims"
+    ]
+  },
+  "references": [
+    "Toyota Taiwan (Hotai Motor) Town Ace Van S403M official specifications (4045 x 1665 x 1930 mm, wheelbase 2650 mm, 165 R14 tires)",
+    "Toyota Japan Town Ace Van S403M specification sheet (track 1460 / 1440 mm, ground clearance 190 mm)"
+  ],
+  "status": "approved",
+  "decision": "approved",
+  "approvedBy": "owner",
+  "approvedAt": "2027-01-02T01:48:54.484Z",
+  "deploymentAuthorized": false,
+  "feedback": "Owner approved Taiwan-spec Toyota Town Ace Van R1 (S403M 5-seat three-window profile, dual sliding doors & quarter tracks, body-colored bumpers, LED headlamps & Taiwan lower bumper LED DRLs, vertical corner LED taillights, 14-inch 5-spoke bi-color wheels, light 18% road weathering, default snow white #f5f4ee). Preserves baseline unchanged; game integration requires separate explicit instruction."
+}

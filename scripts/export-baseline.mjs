@@ -14,13 +14,13 @@ for(const [profile,list] of Object.entries(BRAND_CATALOG)){
   const c={...branded(profile,i),kind:profile==='tank'?'tank':profile==='coach'?'bus':profile==='delivery'||profile==='truck'?'truck':'car'};
   if(!c.length){[c.length,c.width,c.height]=dims[profile];c.truck=c.kind==='truck';}
   const id=brand.brand==='MERCEDES'?'c43':!brand.brand?profile:(brand.brand+'-'+brand.model).toLowerCase().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
-  for(const revision of id==='c43'?['r1','r2','r3','r4']:id==='bmw-3-series'?['baseline','r1']:id==='daihatsu-delta'||id==='tank'||id==='delivery'?['baseline','r2','r3']:id==='tesla-model-3'||id==='truck'?['baseline','r2']:['baseline']){
+  for(const revision of id==='c43'?['r1','r2','r3','r4']:id==='bmw-3-series'||id==='toyota-town-ace-van'?['baseline','r1']:id==='daihatsu-delta'||id==='tank'||id==='delivery'?['baseline','r2','r3']:id==='tesla-model-3'||id==='truck'?['baseline','r2']:['baseline']){
    c.reviewRevision=revision;
    const raw=c.kind==='tank'?getTankMesh(c,true):getVehicleMesh(c,true),mesh=c.kind==='tank'?{faces:[...raw.faces,...raw.turret]}:raw;
-   const name=id+'-'+revision,bytes=meshToGLB(mesh,c.color||'#b6c1cb',vehicleMats,name);
+   const name=id+'-'+revision,dirt=id==='toyota-town-ace-van'&&revision==='r1'?.18:0,paint=id==='toyota-town-ace-van'&&revision==='r1'?'#f5f4ee':(c.color||'#b6c1cb'),bytes=meshToGLB(mesh,paint,vehicleMats,name,{dirt});
    const file=name+'.glb',sha256=createHash('sha256').update(bytes).digest('hex'),triangles=mesh.faces.reduce((s,f)=>s+f.v.length-2,0);
    await writeFile(join(out,file),bytes);
-   records.push({modelId:id,revision,file,sha256,triangles,status:id==='c43'&&revision==='r1'?'rejected':id==='bmw-3-series'&&revision==='r1'?'approved':'pending'});
+   records.push({modelId:id,revision,file,sha256,triangles,status:id==='c43'&&revision==='r1'?'rejected':(id==='bmw-3-series'&&revision==='r1')||(id==='toyota-town-ace-van'&&revision==='r1')?'approved':'pending'});
    console.log(file,triangles.toLocaleString(),'triangles');
   }
  }
