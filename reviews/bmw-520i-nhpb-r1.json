@@ -1,0 +1,56 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "bmw-520i-nhpb",
+  "name": "台灣國道警車 · BMW 520i 紅斑馬",
+  "brand": "BMW",
+  "model": "520I NHPB",
+  "generation": "G60 8th Generation Sedan (2024–present Taiwan NHPB Non-M Sport Police Spec)",
+  "revision": "r1",
+  "format": "GLB",
+  "file": "models/approved/bmw-520i-nhpb/r1.glb",
+  "bytes": 1667916,
+  "sha256": "6525476593fa5da24b8bf79ad2907acf9397374f4f1ada77135b9fd9f87029eb",
+  "defaultColor": {
+    "name": "亮白",
+    "hex": "#f5f4ee",
+    "catalogIndex": 16
+  },
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 22856,
+  "dimensions": {
+    "length": 5.06,
+    "width": 1.9,
+    "height": 1.515,
+    "wheelbase": 2.995,
+    "frontOverhang": 0.945,
+    "rearOverhang": 1.12
+  },
+  "bounds": {
+    "min": [
+      -1.0230000019073486,
+      0.004999999888241291,
+      -2.5770065784454346
+    ],
+    "max": [
+      1.0230000019073486,
+      1.823840618133545,
+      2.592956781387329
+    ]
+  },
+  "references": [
+    "BMW G60 520i Sedan official manufacturer specifications (5060 x 1900 x 1515 mm, wheelbase 2995 mm, front overhang 945 mm, rear overhang 1120 mm, track 1623 / 1616 mm, 225/55R18 tires)",
+    "Taiwan National Highway Police Bureau (內政部警政署國道公路警察局) 紅斑馬 red/white diagonal livery, front-door gold pigeon crest, unit number 981, roof red/blue LED lightbar & rear amber directional bar",
+    "Wikimedia Commons CC-licensed reference photos of BMW G60 5 Series white sedan and Taiwan NHPB patrol vehicles (stored outside repo during modeling audit only)"
+  ],
+  "status": "approved",
+  "decision": "approved",
+  "approvedBy": "owner",
+  "approvedAt": "2027-01-02T03:30:34.252Z",
+  "deploymentAuthorized": false,
+  "feedback": "Owner approved Taiwan National Highway Police BMW 520i (G60) R1 (non-M Sport police bumper, 18-inch 5 twin-spoke wheels, classic red/white chevron livery, front door gold pigeon crest, 981 markings, aerodynamic red/blue LED lightbar & rear amber directional bar; default bright white #f5f4ee). Game integration requires separate explicit instruction."
+}

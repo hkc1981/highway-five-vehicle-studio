@@ -1,0 +1,63 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "hino-300-tma",
+  "name": "台灣國道工程車 · HINO 300 緩撞車",
+  "brand": "HINO",
+  "model": "300 TMA",
+  "generation": "Hino 300 Series Wide-Cab XZU710L (6.5t–7.5t) + Deployed TrafFix Scorpion II TMA",
+  "revision": "r1",
+  "format": "GLB",
+  "file": "models/approved/hino-300-tma/r1.glb",
+  "bytes": 1138236,
+  "sha256": "22824afc7f7e4d8bdd9a9e9c46d5ee534b2199b960ab8a00f8b5a4d08ac34bb1",
+  "defaultColor": {
+    "name": "工程黃",
+    "hex": "#eeb216",
+    "catalogIndex": 19
+  },
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 15492,
+  "dimensions": {
+    "length": 9.2,
+    "width": 2.38,
+    "height": 3.45,
+    "wheelbase": 3.43,
+    "frontOverhang": 1.12,
+    "rearOverhang": 4.65
+  },
+  "bounds": {
+    "min": [
+      -1.2330000400543213,
+      0.0018479999853298068,
+      -4.60699987411499
+    ],
+    "max": [
+      1.2330000400543213,
+      3.450000047683716,
+      4.656177520751953
+    ]
+  },
+  "references": [
+    "Hino 300 Series wide-cab XZU710L Taiwan specifications (wheelbase 3430 mm, cab width 1995 mm, front overhang 1120 mm, dual rear wheels 215/75R17.5)",
+    "TrafFix Devices Scorpion II Truck-Mounted Attenuator (TMA) dimensions and open bowed double-tube aluminum side cage architecture",
+    "Taiwan Freeway Bureau (交通部高速公路局, freeway.gov.tw) highway attenuator vehicle livery rules (signal yellow body, rear orange/white upward chevron reflective striping, LED directional arrow board)",
+    "Wikimedia Commons CC BY-SA 4.0: File:Hino 300 Dutro (New from Hino Motors Manufacturing Indonesia).jpg",
+    "Wikimedia Commons CC0: File:Hino 300 Series Hybrid - Tokyo Motor Show 2013.jpg",
+    "Wikimedia Commons CC BY 4.0: File:Hino 300, Recoleta.jpg",
+    "Wikimedia Commons CC BY 2.0: File:Attenuator Truck (48832686068).jpg",
+    "Wikimedia Commons CC BY 2.0: File:Attenuator truck (35592948496).jpg",
+    "Wikimedia Commons CC BY 2.0: File:Attenuator truck (37022051676).jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:Botsabsorber.jpg"
+  ],
+  "status": "approved",
+  "decision": "approved",
+  "approvedBy": "owner",
+  "approvedAt": "2027-01-02T03:30:34.252Z",
+  "deploymentAuthorized": false,
+  "feedback": "Owner approved Taiwan National Highway Engineering Truck HINO 300 TMA (Scorpion II 緩撞車／蠍子車) R1 (wide-cab Hino 300 XZU710L with Winged-H grille, cab roof amber LED lightbar, signal-yellow flatbed with ribbed toolboxes, stacked traffic cones, hydraulic power pack, high-mounted chasing <<< LED arrow board with yellow ribbed rear doors, deployed open bowed double-tube aluminum Scorpion II TMA cages, orange/white upward chevron panels & HED-508 plates; default signal yellow #eeb216). Game integration requires separate explicit instruction."
+}

@@ -26,11 +26,29 @@ function colour(mat,n,V,paint,materials,v,indoor,power){
   const light=(glassBase+(env*(mirror?.80:.27+fres*.64)+strip*30))*(indoor?.79:1);
   return [light*.82,light*.98,light*1.10].map(x=>clamp(x*power,0,255));
  }
+ if(mat==='nhpbRed'||mat==='nhpbWhite'||mat==='engOrange'||mat==='engWhite'){
+  const rgb=materials[mat]||paint;
+  const diffuse=(.43+.30*up+.23*key+.08*fill)*(1-(v.damage||0)*.002);
+  const shine=env*(fres+.035)+strip*39;
+  return rgb.map((x,i)=>clamp((x*diffuse+shine*[.97,1,1.05][i])*power*(indoor?.82:1),0,255));
+ }
+ if(mat==='nhpbRedGlow')return v.nhpbFlash==='blue'?[118,18,24]:v.nhpbFlash==='red'?[255,68,54]:[244,38,34];
+ if(mat==='nhpbBlueGlow')return v.nhpbFlash==='red'?[16,44,116]:v.nhpbFlash==='blue'?[72,164,255]:[38,128,255];
+ if(mat==='nhpbAmberGlow')return v.nhpbFlash==='red'?[255,204,76]:v.nhpbFlash==='blue'?[166,112,24]:[248,176,36];
+ if(mat==='engAmberStrobe')return v.engFlash==='b'?[124,80,14]:v.engFlash==='a'?[255,224,72]:[255,194,32];
+ if(mat==='engAmberStrobeB')return v.engFlash==='a'?[124,80,14]:v.engFlash==='b'?[255,224,72]:[255,194,32];
+ if(mat==='engArrow1'||mat==='engArrow2'||mat==='engArrow3'){
+  if(!Number.isInteger(v.engArrowPhase))return [255,198,34];
+  const idx=Number(mat[8]),ph=v.engArrowPhase;
+  if(ph===0)return [52,38,14];
+  if(ph===4)return [255,238,108];
+  return idx<=ph?[255,226,64]:[52,38,14];
+ }
  if(mat==='tail'||mat==='ledRed')return mat==='ledRed'?(v.brake?[255,94,72]:[230,43,30]):(v.brake?[250,36,25]:[133,20,24]);
  if(mat==='head'||mat==='ledWhite')return mat==='ledWhite'?[240,251,255]:[147+strip*68,164+strip*66,174+strip*68];
  if(mat==='reverse')return v.reversing?[255,251,235]:[156,168,170];
  const base=materials[mat]||paint;
- const metallic=['rim','chrome','chromeDark','lensSilver','brakeDisc'].includes(mat),light=.53+.43*up+.26*key+.09*fill;
+ const metallic=['rim','chrome','chromeDark','lensSilver','brakeDisc','engSteel'].includes(mat),light=.53+.43*up+.26*key+.09*fill;
  const reflection=metallic?env*(.13+fres*.7)+strip*29:0;
  return base.map(x=>clamp((x*light+reflection)*power*(indoor?.85:1),0,255));
 }

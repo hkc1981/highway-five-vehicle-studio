@@ -6,7 +6,7 @@ export const COLORS=[
  ['深海藍','#304e73'],['鋼鐵藍','#54798e'],['珊瑚紅','#a63b3a'],['酒紅','#702f43'],
  ['森林綠','#4d6b54'],['卡其棕','#9d886c'],['鈦金銅','#96724e'],['奶油米','#d8ceb5'],
  ['翠青','#527a79'],['霧灰紫','#777589'],['焦糖橙','#cb783e'],['檸檬黃','#e7ba39'],
- ['亮白','#f5f4ee'],['深紫','#484756'],['農用草綠','#78995e']
+ ['亮白','#f5f4ee'],['深紫','#484756'],['農用草綠','#78995e'],['工程黃','#eeb216']
 ];
 const B=(brand,model,trim=0,colors=[0,1,2,3,4,6])=>({brand,model,trim,colors});
 // Exactly seven passenger brands, each represented by a single common Taiwan road model.
@@ -24,7 +24,9 @@ export const BRAND_CATALOG={
   {...B('CAPITAL','STAR',4,[4]),label:'國道客運 · 首都之星',coachVariant:'capital'},
   {...B('KUO-KUANG','COACH',0,[16]),label:'國道客運 · 國光客運',coachVariant:'kuokuang'}
  ],
- tank:[B('','M1A2T',0,[8])]
+ tank:[B('','M1A2T',0,[8])],
+ police:[{...B('BMW','520I NHPB',0,[16]),label:'台灣國道警車 · BMW 520i 紅斑馬'}],
+ engineering:[{...B('HINO','300 TMA',0,[19,15,16]),label:'台灣國道工程車 · HINO 300 緩撞車'}]
 };
 export const PASSENGER_MODELS=BRAND_CATALOG.passenger;
 export const SMALL_COMMERCIAL_MODELS=[...BRAND_CATALOG.minitruck,...BRAND_CATALOG.van];
