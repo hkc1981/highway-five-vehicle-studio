@@ -1,0 +1,40 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "kuo-kuang-coach",
+  "name": "國道客運 · 國光客運",
+  "coachVariant": "kuokuang",
+  "revision": "r2",
+  "format": "GLB",
+  "file": "models/approved/kuo-kuang-coach/r2.glb",
+  "bytes": 996852,
+  "sha256": "6b651dad81fc1849a340b9b0ebf83136de7a67366e7c5f3670fb4ca5c90eecf1",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 13466,
+  "dimensions": {
+    "length": 12.1,
+    "width": 2.5,
+    "height": 3.75,
+    "wheelbase": 6.1
+  },
+  "bounds": {
+    "min": [
+      -1.49,
+      0.001,
+      -6.113
+    ],
+    "max": [
+      1.49,
+      3.764,
+      6.35
+    ]
+  },
+  "decision": "approved",
+  "feedback": "Owner approved Kuo-Kuang Coach R2 (baseline-faithful pearl white with red/purple/navy wave livery and tall roof A/C pod, fixed bilateral middle-door bug to right curb middle door + rear-left emergency exit, fixed A-pillar corner, true 1:1 Taiwan Class-A coach scale 12.10×2.50×3.75m, 6.10m wheelbase, dual rear tires, 6-slat rear grille & 4-box vertical tail lamps, 3D interior, and ~10% subtle weathering). Default paint: #f5f4ee.",
+  "approvedAt": "2027-01-02T06:52:16.030Z",
+  "deploymentAuthorized": false
+}

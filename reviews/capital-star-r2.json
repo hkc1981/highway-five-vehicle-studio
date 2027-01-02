@@ -1,0 +1,40 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "capital-star",
+  "name": "國道客運 · 首都之星",
+  "coachVariant": "capital",
+  "revision": "r2",
+  "format": "GLB",
+  "file": "models/approved/capital-star/r2.glb",
+  "bytes": 963596,
+  "sha256": "ef5b36762305eb57bb4cdebc4a2ccfa0694f8d25420f74211c92211a59866f49",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 13014,
+  "dimensions": {
+    "length": 12.1,
+    "width": 2.5,
+    "height": 3.68,
+    "wheelbase": 6
+  },
+  "bounds": {
+    "min": [
+      -1.51,
+      0.001,
+      -6.113
+    ],
+    "max": [
+      1.51,
+      3.761,
+      6.382
+    ]
+  },
+  "decision": "approved",
+  "feedback": "Owner approved Capital Star R2 (baseline-faithful blue/deep blue S-curve palette and golden star comet livery with upgraded 3D details, fixed A-pillar corner, true 1:1 Taiwan Class-A coach scale 12.10×2.50×3.68m, 6.00m wheelbase, dual rear tires, rear LED board & mini gold star, 3D interior, and ~10% subtle weathering). Default paint: #304e73.",
+  "approvedAt": "2027-01-02T06:52:16.030Z",
+  "deploymentAuthorized": false
+}
