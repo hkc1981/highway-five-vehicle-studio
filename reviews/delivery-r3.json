@@ -1,0 +1,26 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "delivery",
+  "name": "輕型廂式貨車 · FUSO Canter 堅達 5t",
+  "revision": "r3",
+  "format": "GLB",
+  "file": "models/approved/delivery/r3.glb",
+  "bytes": 852236,
+  "sha256": "3b286cb4d86548255eb52d2be299c8fa0527991f379cd5167af4aed5391d1dfb",
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 11438,
+  "dimensions": {
+    "length": 6.8,
+    "width": 2.13,
+    "height": 2.71
+  },
+  "decision": "approved",
+  "feedback": "Owner approved light box delivery truck R3 (FUSO Canter 5t 8th-gen Black Belt facelift with roof wind deflector, corrugated aluminum cargo box, side access door, reefer unit, hydraulic rear liftgate, dual rear tires, and heavy highway weathering/mud/soot/rust). Default paint: #f5f4ee.",
+  "approvedAt": "2027-01-02T01:41:59.433Z",
+  "deploymentAuthorized": false
+}
