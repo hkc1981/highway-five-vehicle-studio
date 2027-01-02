@@ -1,0 +1,59 @@
+{
+  "source": "Studio Review Candidate",
+  "modelId": "mazda-mazda3-5d",
+  "name": "MAZDA MAZDA3 5D",
+  "brand": "MAZDA",
+  "model": "MAZDA3 5D",
+  "generation": "BP 4th Generation Hatchback (2019–2025 Taiwan 20S Signature)",
+  "revision": "r2",
+  "format": "GLB",
+  "file": "models/approved/mazda-mazda3-5d/r2.glb",
+  "bytes": 1049076,
+  "sha256": "47c46947d2868b0311b4a510cee420c57a118c28e2d7a1476898ae094a62756a",
+  "defaultColor": {
+    "name": "珊瑚紅",
+    "hex": "#a63b3a",
+    "catalogIndex": 6
+  },
+  "orientation": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "metre",
+    "orientationDegrees": 0
+  },
+  "triangles": 14288,
+  "dimensions": {
+    "length": 4.46,
+    "width": 1.795,
+    "height": 1.435,
+    "wheelbase": 2.725,
+    "frontOverhang": 0.915,
+    "rearOverhang": 0.82
+  },
+  "bounds": {
+    "min": [
+      -0.9959999918937683,
+      0.004000000189989805,
+      -2.2614402770996094
+    ],
+    "max": [
+      0.9959999918937683,
+      1.4348087310791016,
+      2.272643566131592
+    ]
+  },
+  "references": [
+    "Mazda Taiwan / global BP 4th-gen Mazda3 5D Hatchback official specifications (4460 x 1795 x 1435 mm, wheelbase 2725 mm, front overhang 915 mm, rear overhang 820 mm, track 1570 / 1580 mm, 215/45R18 tires)",
+    "Wikimedia Commons CC BY-SA 4.0: File:2025 Mazda3 2.5 S Carbon Edition hatchback, front right, 05-25-2025.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:2025 Mazda3 2.5 S Carbon Edition hatchback, rear right, 05-25-2025.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:2019 Mazda3 SE-L 2.0 Front.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:2019 Mazda3 SE-L 2.0 Side.jpg",
+    "Wikimedia Commons CC BY-SA 4.0: File:2019 Mazda3 SE-L 2.0 Rear.jpg"
+  ],
+  "status": "approved",
+  "decision": "approved",
+  "approvedBy": "owner",
+  "approvedAt": "2027-01-02T02:04:27.733Z",
+  "deploymentAuthorized": false,
+  "feedback": "Owner approved MAZDA MAZDA3 5D (BP 4th-gen Hatchback) R2 real-photo remodel (long shark-nose hood, gloss-black pentagonal mesh grille & Signature Wing, slim halo-ring LED headlights, Kodo S-curve concave flanks, 2-window almond DLO with seamless thick C-pillar, black roof spoiler, 4-ring circular LED taillights, lowered rear license plate & twin round exhausts; default Soul Red #a63b3a). Preserves baseline unchanged; game integration requires separate explicit instruction."
+}
